@@ -5,6 +5,7 @@ import '../core/design/tokens.dart';
 import '../core/platform/lock_guard.dart';
 import '../features/settings/presentation/appearance_providers.dart';
 import 'deep_links.dart';
+import 'localizations.dart';
 import '../features/vault/presentation/vault_controller.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -52,6 +53,7 @@ class _CofreAppState extends ConsumerState<CofreApp> {
     return MaterialApp.router(
       title: 'Cofre',
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: const [CofreMaterialLocalizations.delegate],
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: ref.watch(themeModeProvider),

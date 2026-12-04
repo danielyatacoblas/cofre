@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/db/database.dart';
+import '../../../core/design/design.dart';
 import '../../../core/format/money.dart';
 import '../../../core/platform/nfc_tag_service.dart';
 import '../../ledger/presentation/widgets.dart';
@@ -30,6 +33,7 @@ class NfcScreen extends ConsumerWidget {
       final result = await ref
           .read(nfcRepositoryProvider)
           .registerTap(uuid, startedAt: sw);
+      _feel(ref, result);
       messenger.showSnackBar(SnackBar(content: Text(tapMessage(result))));
     } on NfcTagException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
@@ -128,13 +132,20 @@ class NfcScreen extends ConsumerWidget {
           AsyncBody(
             value: templates,
             data: (list) => list.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     child: EmptyState(
-                      icon: Icons.nfc,
-                      text:
+                      key: const Key('nfc-empty'),
+                      art: CofreArt.tag,
+                      title: 'Aún no tienes etiquetas',
+                      message:
                           'Crea una plantilla, por ejemplo «Café», y '
                           'grábala en una etiqueta.',
+                      action: EmptyStateAction(
+                        'Crear etiqueta',
+                        () => context.push('/nfc/new'),
+                        key: const Key('nfc-empty-create'),
+                      ),
                     ),
                   )
                 : Column(
@@ -148,18 +159,22 @@ class NfcScreen extends ConsumerWidget {
                             subtitle: Text(
                               '${formatMoney(t.amountCents)}'
                               '${t.lastUsed == null ? '' : ' · último ${formatDay(t.lastUsed!)}'}',
+                              semanticsLabel:
+                                  '${spokenMoney(t.amountCents)}'
+                                  '${t.lastUsed == null ? '' : ', último ${formatDay(t.lastUsed!)}'}',
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
                                   key: Key('nfc-quick-${t.id}'),
-                                  tooltip: 'Registrar ahora',
+                                  tooltip: 'Registrar ${t.name} ahora',
                                   icon: const Icon(Icons.bolt),
                                   onPressed: () async {
                                     final result = await ref
                                         .read(nfcRepositoryProvider)
                                         .registerTap(t.tagUuid);
+                                    _feel(ref, result);
                                     if (context.mounted) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
@@ -172,6 +187,7 @@ class NfcScreen extends ConsumerWidget {
                                 ),
                                 PopupMenuButton<String>(
                                   key: Key('nfc-menu-${t.id}'),
+                                  tooltip: 'Más opciones de ${t.name}',
                                   onSelected: (v) => v == 'write'
                                       ? _write(context, ref, t)
                                       : _revoke(context, ref, t),
@@ -203,6 +219,13 @@ class NfcScreen extends ConsumerWidget {
         label: const Text('Plantilla'),
       ),
     );
+  }
+}
+
+/// Light tap when an expense was logged; nothing for ignored reads.
+void _feel(WidgetRef ref, TapResult r) {
+  if (r.outcome == TapOutcome.created) {
+    ref.read(hapticsProvider).light();
   }
 }
 

@@ -7,7 +7,9 @@ import '../../../core/crypto/key_wrap.dart';
 import '../../../core/crypto/recovery_phrase.dart';
 import '../../../core/db/database.dart';
 import '../../../core/platform/biometric_gate.dart';
+import '../../../core/platform/haptics.dart';
 import '../../../core/platform/key_vault.dart';
+import '../../settings/presentation/appearance_providers.dart';
 import '../domain/vault_service.dart';
 
 enum VaultStatus { loading, absent, locked, unlocked, needsRecovery }
@@ -70,6 +72,8 @@ class VaultController extends Notifier<VaultState> {
     return const VaultState(VaultStatus.loading);
   }
 
+  Haptics get _haptics => ref.read(hapticsProvider);
+
   Future<VaultService> get _service => ref.read(vaultServiceProvider.future);
 
   Future<void> _init() async {
@@ -85,8 +89,8 @@ class VaultController extends Notifier<VaultState> {
       state = const VaultState(
         VaultStatus.absent,
         message:
-            'Configura un bloqueo de pantalla (PIN, patrón o huella) para '
-            'crear la bóveda.',
+            'Configura un bloqueo de pantalla y registra tu huella o tu '
+            'rostro para crear la bóveda.',
       );
     }
   }
@@ -101,7 +105,9 @@ class VaultController extends Notifier<VaultState> {
     try {
       final open = await (await _service).unlock();
       await _opened(open, generation);
+      if (state.isOpen) _haptics.light();
     } on KeyInvalidatedException {
+      _haptics.error();
       state = const VaultState(
         VaultStatus.needsRecovery,
         message:
@@ -111,16 +117,18 @@ class VaultController extends Notifier<VaultState> {
     } on KeyAccessCancelledException {
       state = const VaultState(VaultStatus.locked, message: 'Cancelado.');
     } on KeyAccessLockedOutException {
+      _haptics.error();
       state = const VaultState(
         VaultStatus.locked,
         message: 'Demasiados intentos. Espera un momento.',
       );
     } on AuthFailedException catch (e) {
+      if (e.result != AuthResult.cancelled) _haptics.error();
       state = VaultState(
         VaultStatus.locked,
         message: switch (e.result) {
           AuthResult.lockedOut => 'Demasiados intentos. Espera un momento.',
-          AuthResult.notAvailable => 'No hay bloqueo de pantalla configurado.',
+          AuthResult.notAvailable => 'Configura un bloqueo de pantalla y registra tu huella o tu rostro.',
           _ => 'No se pudo verificar tu identidad.',
         },
       );
@@ -132,8 +140,10 @@ class VaultController extends Notifier<VaultState> {
     try {
       final open = await (await _service).recover(phrase);
       await _opened(open);
+      _haptics.light();
       return true;
     } on WrongPassphraseException {
+      _haptics.error();
       return false;
     }
   }

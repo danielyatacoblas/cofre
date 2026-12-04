@@ -85,6 +85,14 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const _Header('Apariencia'),
           const _ThemeModeSelector(),
+          SwitchListTile(
+            key: const Key('settings-haptics'),
+            secondary: const Icon(Icons.vibration_rounded),
+            title: const Text('Vibración'),
+            subtitle: const Text('Al guardar, desbloquear y en errores'),
+            value: ref.watch(hapticsEnabledProvider),
+            onChanged: (v) => ref.read(hapticsEnabledProvider.notifier).set(v),
+          ),
         ],
       ),
     );
@@ -135,8 +143,10 @@ class _ThemeModeSelector extends ConsumerWidget {
             ),
         ],
         selected: {mode},
-        onSelectionChanged: (s) =>
-            ref.read(themeModeProvider.notifier).set(s.single),
+        onSelectionChanged: (s) {
+          ref.read(hapticsProvider).selection();
+          ref.read(themeModeProvider.notifier).set(s.single);
+        },
       ),
     );
   }

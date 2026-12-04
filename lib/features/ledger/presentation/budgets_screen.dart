@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/design/design.dart';
 import '../../../core/format/money.dart';
 import '../domain/ledger_models.dart';
@@ -28,6 +30,24 @@ class BudgetsScreen extends ConsumerWidget {
             ),
             _Overview(list: list),
             const SectionHeader('Presupuestos'),
+            if (list.isNotEmpty && list.every((p) => p.limitCents == null))
+              Padding(
+                padding: const EdgeInsets.only(bottom: CofreSpace.xs),
+                child: SurfaceCard(
+                  child: EmptyState(
+                    key: const Key('budgets-empty'),
+                    art: CofreArt.vault,
+                    artSize: 112,
+                    title: 'Aún no tienes presupuestos',
+                    message: 'Fija un límite mensual por categoría.',
+                    action: EmptyStateAction(
+                      'Crear presupuesto',
+                      () => editBudget(context, ref, list.first),
+                      key: const Key('budget-create'),
+                    ),
+                  ),
+                ),
+              ),
             for (final p in list)
               Padding(
                 padding: const EdgeInsets.only(bottom: CofreSpace.xs),
@@ -50,7 +70,17 @@ class _Overview extends StatelessWidget {
     final spent = [...list.where((b) => b.spentCents > 0)]
       ..sort((a, b) => b.spentCents.compareTo(a.spentCents));
     final total = spent.fold<int>(0, (a, b) => a + b.spentCents);
-    if (total == 0) return const SizedBox.shrink();
+    if (total == 0) {
+      return const SurfaceCard(
+        child: EmptyState(
+          key: Key('analytics-empty'),
+          art: CofreArt.ledger,
+          artSize: 112,
+          title: 'Sin gastos este mes',
+          message: 'La analítica aparece cuando registras gastos.',
+        ),
+      );
+    }
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -85,7 +115,13 @@ class _Overview extends StatelessWidget {
                   children: [
                     Dot(colorFor(b.category)),
                     const SizedBox(width: 6),
-                    Text(b.category.name, style: text.labelMedium),
+                    Flexible(
+                      child: Text(
+                        b.category.name,
+                        style: text.labelMedium,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
             ],
@@ -96,27 +132,33 @@ class _Overview extends StatelessWidget {
   }
 }
 
+/// Asks for a monthly limit and saves it (empty clears it).
+Future<void> editBudget(
+  BuildContext context,
+  WidgetRef ref,
+  BudgetProgress progress,
+) async {
+  final result = await showDialog<int?>(
+    context: context,
+    builder: (_) => _BudgetDialog(
+      categoryName: progress.category.name,
+      initialCents: progress.limitCents,
+    ),
+  );
+  if (result == null) return;
+  final repo = ref.read(ledgerRepositoryProvider);
+  final month = ref.read(selectedMonthProvider);
+  if (result == 0) {
+    await repo.clearBudget(progress.category.id, month);
+  } else {
+    await repo.setBudget(progress.category.id, month, result);
+  }
+  if (context.mounted) ref.read(hapticsProvider).light();
+}
+
 class _BudgetTile extends ConsumerWidget {
   const _BudgetTile({required this.progress});
   final BudgetProgress progress;
-
-  Future<void> _edit(BuildContext context, WidgetRef ref) async {
-    final result = await showDialog<int?>(
-      context: context,
-      builder: (_) => _BudgetDialog(
-        categoryName: progress.category.name,
-        initialCents: progress.limitCents,
-      ),
-    );
-    if (result == null) return;
-    final repo = ref.read(ledgerRepositoryProvider);
-    final month = ref.read(selectedMonthProvider);
-    if (result == 0) {
-      await repo.clearBudget(progress.category.id, month);
-    } else {
-      await repo.setBudget(progress.category.id, month, result);
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -130,7 +172,7 @@ class _BudgetTile extends ConsumerWidget {
     final limit = progress.limitCents;
     return SurfaceCard(
       key: Key('budget-${progress.category.id}'),
-      onTap: () => _edit(context, ref),
+      onTap: () => editBudget(context, ref, progress),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -152,6 +194,10 @@ class _BudgetTile extends ConsumerWidget {
                       ? formatMoney(progress.spentCents)
                       : '${formatMoney(progress.spentCents)} / '
                             '${formatMoney(limit)}',
+                  semanticsLabel: limit == null
+                      ? 'Gastado ${spokenMoney(progress.spentCents)}'
+                      : 'Gastado ${spokenMoney(progress.spentCents)} de '
+                            '${spokenMoney(limit)}',
                   style: text.labelMedium,
                   textAlign: TextAlign.end,
                   maxLines: 2,
@@ -172,6 +218,9 @@ class _BudgetTile extends ConsumerWidget {
               progress.status == BudgetStatus.over
                   ? 'Excedido por ${formatMoney(-progress.remainingCents!)}'
                   : 'Quedan ${formatMoney(progress.remainingCents!)}',
+              semanticsLabel: progress.status == BudgetStatus.over
+                  ? 'Excedido por ${spokenMoney(-progress.remainingCents!)}'
+                  : 'Quedan ${spokenMoney(progress.remainingCents!)}',
               style: text.bodySmall?.copyWith(
                 color: progress.status == BudgetStatus.ok
                     ? context.palette.textSecondary

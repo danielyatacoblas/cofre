@@ -29,9 +29,34 @@ void main() {
       final loaded = await FilePreferencesStore(file).load();
       expect(loaded.themeMode, mode);
     }
-    expect(await file.readAsString(), '{"themeMode":"system"}');
+    expect(await file.readAsString(), '{"themeMode":"system","haptics":true}');
     expect(File('${file.path}.tmp').existsSync(), isFalse);
   });
+
+  test('vibration round trips and defaults to on', () async {
+    expect(const Preferences().haptics, isTrue);
+    await FilePreferencesStore(file)
+        .save(const Preferences(themeMode: ThemeMode.dark, haptics: false));
+    final loaded = await FilePreferencesStore(file).load();
+    expect(
+      loaded,
+      const Preferences(themeMode: ThemeMode.dark, haptics: false),
+    );
+    expect(loaded.copyWith(haptics: true).haptics, isTrue);
+  });
+
+  test(
+    'files from older versions without the field keep vibration on',
+    () async {
+      await file.writeAsString('{"themeMode":"light"}');
+      final loaded = await FilePreferencesStore(file).load();
+      expect(loaded.themeMode, ThemeMode.light);
+      expect(loaded.haptics, isTrue);
+      // A wrong type falls back to the default too.
+      await file.writeAsString('{"themeMode":"dark","haptics":"no"}');
+      expect((await FilePreferencesStore(file).load()).haptics, isTrue);
+    },
+  );
 
   test('creates the parent directory on save', () async {
     final nested = File(

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../data/nfc_repository.dart';
 import 'nfc_providers.dart';
 import 'nfc_screen.dart' show tapMessage;
@@ -43,7 +45,11 @@ class _NfcTapScreenState extends ConsumerState<NfcTapScreen> {
         : await ref
               .read(nfcRepositoryProvider)
               .registerTap(uuid, startedAt: Stopwatch()..start());
-    if (mounted) setState(() => _result = result);
+    if (!mounted) return;
+    if (result.outcome == TapOutcome.created) {
+      ref.read(hapticsProvider).light();
+    }
+    setState(() => _result = result);
   }
 
   @override
