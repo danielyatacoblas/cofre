@@ -150,7 +150,7 @@ tool/               showcase, social preview and demo receipt generators
 | Document scanner | `google_mlkit_document_scanner` (Android) | 0.7.2 |
 | NFC | `nfc_manager` (NDEF only) | 4.4.0 |
 | Charts | `fl_chart` + custom painters | 1.3.2 |
-| Android | minSdk 28 (Android 9), targetSdk 36, JDK 17 | |
+| Android | minSdk 28 (Android 9), targetSdk 36, AGP 9.3, Gradle 9.5, JDK 25 | |
 
 Resolved versions from `pubspec.lock`; full list with licences in [NOTICE.md](NOTICE.md).
 
@@ -207,7 +207,7 @@ Since September 30, 2026, certified Android devices in Brazil, Indonesia, Singap
 
 ### Build from source
 
-Requirements: Flutter 3.50+ (Dart 3.14), Android SDK 36, JDK 17.
+Requirements: Flutter 3.50+ (Dart 3.14), Android SDK 36, JDK 25 (Android Studio's bundled runtime works; JDK 17 makes Android Lint crash in release builds).
 
 ```bash
 flutter pub get
@@ -350,6 +350,14 @@ gitGraph
    merge develop id: "QA on emulator"
    checkout main
    merge staging
+   branch hotfix/ci-jdk
+   commit id: "CI on JDK 25"
+   checkout main
+   merge hotfix/ci-jdk tag: "v0.1.0"
+   checkout staging
+   merge hotfix/ci-jdk
+   checkout develop
+   merge hotfix/ci-jdk
 ```
 
 ### How to contribute
