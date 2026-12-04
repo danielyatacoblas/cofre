@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/design/tokens.dart';
 import '../../../core/format/money.dart';
 import '../../ledger/presentation/category_style.dart';
 import '../../ledger/presentation/ledger_providers.dart';
@@ -97,7 +98,7 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
 
   InputDecoration _decoration(String label, double confidence, bool found) {
     final warn = !found || confidence < lowConfidence;
-    final color = Colors.orange.shade800;
+    final color = context.palette.warning;
     return InputDecoration(
       labelText: label,
       helperText: !found
@@ -111,7 +112,7 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
           : null,
       suffixIcon: Icon(
         warn ? Icons.warning_amber : Icons.check_circle_outline,
-        color: warn ? color : Colors.green.shade700,
+        color: warn ? color : context.palette.positive,
       ),
     );
   }
@@ -171,7 +172,7 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
               contentPadding: EdgeInsets.zero,
               leading: Icon(
                 Icons.event,
-                color: dateWarn ? Colors.orange.shade800 : null,
+                color: dateWarn ? context.palette.warning : null,
               ),
               title: Text(formatDay(_date)),
               subtitle: Text(

@@ -124,8 +124,8 @@ class _BudgetTile extends ConsumerWidget {
     final pastel = colorFor(progress.category);
     final statusColor = switch (progress.status) {
       BudgetStatus.ok => pastel,
-      BudgetStatus.warning => CofreColors.warning,
-      BudgetStatus.over => CofreColors.negative,
+      BudgetStatus.warning => context.palette.warning,
+      BudgetStatus.over => context.palette.negative,
     };
     final limit = progress.limitCents;
     return SurfaceCard(
@@ -174,7 +174,7 @@ class _BudgetTile extends ConsumerWidget {
                   : 'Quedan ${formatMoney(progress.remainingCents!)}',
               style: text.bodySmall?.copyWith(
                 color: progress.status == BudgetStatus.ok
-                    ? CofreColors.textSecondary
+                    ? context.palette.textSecondary
                     : statusColor,
               ),
             ),

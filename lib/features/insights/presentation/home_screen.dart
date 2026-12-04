@@ -138,12 +138,12 @@ class _Flow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
+          color: CofreColors.indigoDeep.withValues(alpha: 0.28),
           borderRadius: CofreRadius.tile,
         ),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: CofreColors.textPrimary),
+            Icon(icon, size: 16, color: CofreColors.onGradient),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -152,13 +152,18 @@ class _Flow extends StatelessWidget {
                   Text(
                     label,
                     style: text.labelSmall?.copyWith(
-                      color: CofreColors.textPrimary.withValues(alpha: 0.75),
+                      color: CofreColors.onGradient.withValues(alpha: 0.85),
                     ),
                   ),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(formatMoney(cents), style: text.titleSmall),
+                    child: Text(
+                      formatMoney(cents),
+                      style: text.titleSmall?.copyWith(
+                        color: CofreColors.onGradient,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -180,12 +185,12 @@ class _QuickActions extends StatelessWidget {
           child: FilledButton.icon(
             key: key,
             style: FilledButton.styleFrom(
-              backgroundColor: CofreColors.surface,
-              foregroundColor: CofreColors.textPrimary,
+              backgroundColor: context.palette.surface,
+              foregroundColor: context.palette.textPrimary,
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
             onPressed: () => context.push(route),
-            icon: Icon(icon, size: 20, color: CofreColors.lime),
+            icon: Icon(icon, size: 20, color: context.palette.accentInk),
             label: Text(label, overflow: TextOverflow.ellipsis),
           ),
         );
@@ -263,7 +268,7 @@ class _CategoryRings extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(
-                              color: CofreColors.textPrimary,
+                              color: context.palette.textPrimary,
                             ),
                           ),
                         ),
