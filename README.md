@@ -22,7 +22,7 @@
 
 </div>
 
-> Portfolio project by [Daniel Yataco](https://github.com/danielyatacoblas). Every number in the screenshots and video is fictional.
+> Portfolio project by [danielyatacoblas](https://github.com/danielyatacoblas). Every number in the screenshots and video is fictional.
 
 **Contents:** [Problem](#2-the-problem) · [Purpose](#3-purpose--objective) · [Solution](#4-the-solution) · [Who it's for](#5-who-its-for) · [Value](#6-why-it-matters--value-proposition) · [Architecture](#7-architecture--tech) · [Quality](#8-quality) · [Try it](#9-try-it) · [Stores](#10-road-to-google-play--app-store) · [Roadmap](#11-roadmap) · [Gitflow](#branching-strategy-gitflow) · [License](#12-license-credits--author) · [Español](#resumen-en-español)
 
@@ -451,7 +451,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. In short:
 - **Font:** [Sora](https://fonts.google.com/specimen/Sora) by The Sora Project Authors, SIL Open Font License 1.1 ([assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
 - **Libraries:** Flutter, Riverpod, go_router, drift, sqlite3 and SQLite3MultipleCiphers, cryptography, local_auth, flutter_secure_storage, Google ML Kit, nfc_manager, fl_chart and others; versions and licences in [NOTICE.md](NOTICE.md).
 - **Originals:** illustrations (drawn in code), recovery word list, receipt parser, sample receipts and the QR code (generated locally with the `qr` Dart package). Cashew, Flow and Monekin (GPL/AGPL) were studied for UX ideas only; no code was copied.
-- **Author:** Daniel Yataco · [GitHub @danielyatacoblas](https://github.com/danielyatacoblas) <!-- TODO: LinkedIn -->
+- **Author:** [danielyatacoblas](https://github.com/danielyatacoblas)
 
 ---
 
