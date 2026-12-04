@@ -181,6 +181,11 @@ class TxTile extends StatelessWidget {
           currency: view.account.currency,
           signed: true,
         ),
+        semanticsLabel: spokenMoney(
+          tx.amountCents,
+          currency: view.account.currency,
+          signed: true,
+        ),
         style: text.titleSmall?.copyWith(color: CofreColors.onPastel),
       ),
       onTap: () => context.push('/tx/${tx.id}'),

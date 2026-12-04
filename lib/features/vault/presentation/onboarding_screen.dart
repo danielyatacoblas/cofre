@@ -188,7 +188,7 @@ class _IntroState extends State<_Intro> {
       CofreArt.vault,
       'Tu dinero, en tu bóveda',
       'Tus gastos viven solo en este teléfono, cifrados. Se abren con tu '
-          'huella, tu rostro o tu PIN.',
+          'huella o tu rostro.',
     ),
     (
       CofreArt.receipt,
@@ -220,8 +220,13 @@ class _IntroState extends State<_Intro> {
         children: [
           Row(
             children: [
-              Text('Cofre', style: text.titleLarge),
-              const Spacer(),
+              Expanded(
+                child: Text(
+                  'Cofre',
+                  style: text.titleLarge,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               Icon(
                 Icons.cloud_off_rounded,
                 size: 18,
@@ -271,29 +276,45 @@ class _IntroState extends State<_Intro> {
           const SizedBox(height: CofreSpace.md),
           Row(
             children: [
-              for (var i = 0; i < _slides.length; i++)
-                AnimatedContainer(
-                  duration: CofreMotion.fast,
-                  margin: const EdgeInsets.only(right: 6),
-                  width: i == _page ? 22 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: i == _page
-                        ? context.palette.accentInk
-                        : context.palette.outline,
-                    borderRadius: BorderRadius.circular(CofreRadius.pill),
-                  ),
+              Semantics(
+                label: 'Página ${_page + 1} de ${_slides.length}',
+                excludeSemantics: true,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _slides.length; i++)
+                      AnimatedContainer(
+                        duration: CofreMotion.fast,
+                        margin: const EdgeInsets.only(right: 6),
+                        width: i == _page ? 22 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: i == _page
+                              ? context.palette.accentInk
+                              : context.palette.outline,
+                          borderRadius: BorderRadius.circular(CofreRadius.pill),
+                        ),
+                      ),
+                  ],
                 ),
-              const Spacer(),
-              if (!last)
-                TextButton(
-                  key: const Key('onboarding-next'),
-                  onPressed: () => _pages.nextPage(
-                    duration: CofreMotion.medium,
-                    curve: CofreMotion.curve,
-                  ),
-                  child: const Text('Siguiente'),
+              ),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: last
+                      ? null
+                      : TextButton(
+                          key: const Key('onboarding-next'),
+                          onPressed: () => _pages.nextPage(
+                            duration: CofreMotion.medium,
+                            curve: CofreMotion.curve,
+                          ),
+                          child: const Text(
+                            'Siguiente',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                 ),
+              ),
             ],
           ),
           const SizedBox(height: CofreSpace.md),

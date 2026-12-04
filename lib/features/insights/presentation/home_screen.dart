@@ -135,40 +135,44 @@ class _Flow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: CofreColors.indigoDeep.withValues(alpha: 0.28),
-          borderRadius: CofreRadius.tile,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 16, color: CofreColors.onGradient),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: text.labelSmall?.copyWith(
-                      color: CofreColors.onGradient.withValues(alpha: 0.85),
-                    ),
-                  ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      formatMoney(cents),
-                      style: text.titleSmall?.copyWith(
-                        color: CofreColors.onGradient,
+      child: Semantics(
+        label: '$label, ${spokenMoney(cents)}',
+        excludeSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: CofreColors.indigoDeep.withValues(alpha: 0.28),
+            borderRadius: CofreRadius.tile,
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: CofreColors.onGradient),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: text.labelSmall?.copyWith(
+                        color: CofreColors.onGradient.withValues(alpha: 0.85),
                       ),
                     ),
-                  ),
-                ],
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        formatMoney(cents),
+                        style: text.titleSmall?.copyWith(
+                          color: CofreColors.onGradient,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

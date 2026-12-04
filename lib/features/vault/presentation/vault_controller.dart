@@ -85,8 +85,8 @@ class VaultController extends Notifier<VaultState> {
       state = const VaultState(
         VaultStatus.absent,
         message:
-            'Configura un bloqueo de pantalla (PIN, patrón o huella) para '
-            'crear la bóveda.',
+            'Configura un bloqueo de pantalla y registra tu huella o tu '
+            'rostro para crear la bóveda.',
       );
     }
   }
@@ -120,7 +120,7 @@ class VaultController extends Notifier<VaultState> {
         VaultStatus.locked,
         message: switch (e.result) {
           AuthResult.lockedOut => 'Demasiados intentos. Espera un momento.',
-          AuthResult.notAvailable => 'No hay bloqueo de pantalla configurado.',
+          AuthResult.notAvailable => 'Configura un bloqueo de pantalla y registra tu huella o tu rostro.',
           _ => 'No se pudo verificar tu identidad.',
         },
       );
