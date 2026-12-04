@@ -11,7 +11,7 @@ import 'ledger_golden_test.dart' show sizes;
 
 void main() {
   for (final size in sizes.entries) {
-    for (final brightness in const [Brightness.dark]) {
+    for (final brightness in Brightness.values) {
       final name = 'review_${size.key}_${brightness.name}';
       testWidgets('golden $name', (tester) async {
         final db = await openTestDb(tester, demo: false);
