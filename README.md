@@ -13,12 +13,12 @@
 
 ![Cofre: lock screen, home and transactions](docs/showcase.png)
 
-<img src="docs/demo.gif" alt="Demo: onboarding, biometric unlock, new expense, receipt OCR, analytics" width="300">
+<img src="docs/media/demo.gif" alt="Demo: onboarding, biometric unlock, new expense, receipt OCR, analytics" width="300">
 
 [![Download APK (arm64)](https://img.shields.io/badge/Download_APK-arm64-F2E27A?style=for-the-badge&logo=android&logoColor=black&labelColor=0B0B0F)](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-arm64-v8a.apk)
 
 <img src="docs/qr-release.png" alt="QR code that downloads the arm64 APK" width="140"><br>
-<sub>Scan to download the APK on your phone · <a href="https://github.com/danielyatacoblas/cofre/releases/latest">all downloads</a> · <a href="docs/demo.mp4">demo video (MP4, 48 s)</a></sub>
+<sub>Scan to download the APK on your phone · <a href="https://github.com/danielyatacoblas/cofre/releases/latest">all downloads</a> · <a href="docs/media/demo.mp4">full demo video (MP4, 48 s)</a></sub>
 
 </div>
 
@@ -60,12 +60,12 @@ No market statistics are quoted here: this README only states figures that have 
 
 ## 4. The solution
 
-Cofre is a private expense notebook. Every number lives in an encrypted vault on the phone that only your fingerprint, face or PIN opens. Snap a receipt and the expense fills itself in, read on the device. Tap your own NFC tag and your daily coffee is logged. No account, no cloud, no bank login.
+Cofre is a private expense notebook. Every number lives in an encrypted vault on the phone that only your fingerprint or face opens, with a recovery phrase as the way back in. Snap a receipt and the expense fills itself in, read on the device. Tap your own NFC tag and your daily coffee is logged. No account, no cloud, no bank login.
 
 | | | |
 |---|---|---|
 | ![Onboarding](docs/screens/onboarding.png) | ![Unlock](docs/screens/unlock.png) | ![Home](docs/screens/home.png) |
-| **Onboarding:** three slides, then a 16-word recovery phrase you write down and confirm. | **Biometric vault:** fingerprint, face or PIN; auto-lock in the background; screenshots blocked. | **Home:** month balance, income vs. expenses, category rings, latest movements. |
+| **Onboarding:** three slides, then a 16-word recovery phrase you write down and confirm. | **Biometric vault:** fingerprint or face; auto-lock in the background; screenshots blocked by default. | **Home:** month balance, income vs. expenses, category rings, latest movements. |
 | ![Receipt review](docs/screens/receipt-review.png) | ![Transactions](docs/screens/transactions.png) | ![Analytics](docs/screens/analytics.png) |
 | **Receipt OCR:** document scanner or camera, EXIF stripped, text read on the device, review screen with confidence marks. | **Transactions:** filters by account and category, badges for receipt and NFC sources. | **Analytics & budgets:** spending rings, per-category limits, warning at 80 %, over-budget alerts. |
 
@@ -97,6 +97,10 @@ Also: **NFC tags** (write `cofre://gasto?t=<uuid>` to your own NDEF tag and tap 
 | You see where money goes | Monthly balance, category rings, budgets with early warnings |
 | Nothing breaks when life happens | A 16-word recovery phrase restores access after a new fingerprint or phone, plus encrypted `.cofre` backups |
 
+### Costs
+
+Running Cofre costs nothing: there are no servers, no cloud APIs and no accounts, and OCR runs on the phone. The only costs are publishing fees (Google Play US$25 once, Apple US$99 per year; sources and dates in [section 10](#10-road-to-google-play--app-store)).
+
 ### Possible business model (proposal, not validated)
 
 These are hypotheses to test with users, not a plan in execution. No prices have been validated.
@@ -114,8 +118,8 @@ flowchart TD
   DOM --> REPO[drift repositories]
   DOM --> HW[Platform interfaces]
   REPO --> DB[(SQLite3MultipleCiphers<br/>encrypted database)]
-  HW --> BIO[BiometricGate<br/>local_auth]
-  HW --> KS[KeyVault<br/>Keystore / Keychain]
+  HW --> BIO[BiometricGate<br/>local_auth: capability check]
+  HW --> KS[KeyVault<br/>Keystore read asks for biometrics]
   HW --> OCR[TextRecognizer<br/>ML Kit, on-device]
   HW --> CAP[ReceiptCapture<br/>doc scanner / camera]
   HW --> NFC[NfcTagService<br/>NDEF only]
@@ -124,14 +128,41 @@ flowchart TD
   DB --> EXP[.cofre export<br/>Argon2id + AES-GCM + SHA-256]
 ```
 
+### Modules
+
+| Module | Folder | Responsibility |
+|---|---|---|
+| App shell | `lib/app/` | Router with unlock guard, NFC deep links, demo mode, app entry |
+| Design system | `lib/core/design/` | Tokens, theme, components, illustrations drawn in code |
+| Crypto | `lib/core/crypto/` | Data key, Argon2id, AES-GCM key wrap, recovery phrase, `.cofre` archive |
+| Database | `lib/core/db/` | drift tables and the encrypted SQLite3MultipleCiphers connection |
+| Platform | `lib/core/platform/` | Interfaces over hardware: biometrics, Keystore, camera, OCR, NFC, files |
+| Vault | `lib/features/vault/` | Create, unlock, lock, recover; onboarding and unlock screens |
+| Ledger | `lib/features/ledger/` | Accounts, categories, transactions, budgets |
+| Insights | `lib/features/insights/` | Home balance and category rings |
+| Receipts | `lib/features/receipts/` | Capture, EXIF stripping, OCR, parser, review |
+| NFC | `lib/features/nfc/` | Tag templates, NDEF writing, tap handling |
+| Settings | `lib/features/settings/` | Backups, CSV export, diagnostics and metrics |
+
+### Repository layout
+
 ```
 lib/
-  app/        router + unlock guard, deep links, demo mode
-  core/       design system, crypto, db (drift + sqlite3mc), platform interfaces
-  features/   vault · ledger · insights · receipts · nfc · settings
-test/               unit, widget, router and golden tests
-integration_test/   device tests (encrypted DB, UI flow, recovery, real fingerprint)
-tool/               showcase, social preview and demo receipt generators
+  app/                router, unlock guard, deep links, demo mode
+  core/
+    crypto/           key wrapping, KDF, recovery phrase, archive format
+    db/               drift schema and encrypted connection
+    design/           design system
+    format/           money formatting
+    platform/         hardware interfaces and their real implementations
+  features/           vault · ledger · insights · receipts · nfc · settings
+test/                 unit, widget, router and golden tests (support/ holds fakes)
+test_fixtures/        synthetic receipts and one real OCR capture
+integration_test/     device tests (encrypted DB, UI flow, recovery, real fingerprint)
+android/ · ios/       platform runners; Android signing reads a file outside the repo
+docs/                 architecture, ADRs, media, screenshots, release notes
+tool/                 showcase, social preview and demo receipt generators
+.github/              CI workflow, pull request and issue templates
 ```
 
 ### Stack
@@ -162,6 +193,18 @@ Resolved versions from `pubspec.lock`; full list with licences in [NOTICE.md](NO
 - **Every hardware dependency behind an interface with a fake,** so the whole app runs and is tested on a laptop, and a demo build simulates biometrics for screenshots.
 - **Unlock guard in the router.** Deep links from NFC tags wait for the vault to open, and each tag read is single-use.
 
+### Architecture & engineering practices
+
+- **[Architecture overview](docs/architecture.md):** layers (presentation, domain, data), unidirectional data flow, dependency injection with Riverpod, repository pattern, error handling and the testing pyramid, with diagrams.
+- **Architecture Decision Records ([index](docs/adr/README.md)):**
+  [0001 Local-first, no network](docs/adr/0001-local-first-no-network.md) ·
+  [0002 Whole-database encryption](docs/adr/0002-whole-database-encryption-sqlite3mc.md) ·
+  [0003 Hardware-backed key and recovery phrase](docs/adr/0003-hardware-backed-key-with-biometrics-and-recovery-phrase.md) ·
+  [0004 On-device OCR](docs/adr/0004-on-device-ocr-with-rule-based-parser.md) ·
+  [0005 Riverpod for state and DI](docs/adr/0005-riverpod-for-state-and-dependency-injection.md) ·
+  [0006 Hardware behind interfaces](docs/adr/0006-hardware-behind-interfaces-with-fakes.md)
+- **Practices:** Gitflow with pull requests and protected `main` and `staging`, Conventional Commits, CI on every pull request, [Keep a Changelog](CHANGELOG.md) with SemVer, [contributing guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
+
 ### Security & privacy
 
 A random 256-bit key (DEK) encrypts the whole SQLite file. One copy lives in Android Keystore / iOS Keychain and is released only after user authentication on every read (Android 9+). A second copy is wrapped with a 16-word recovery phrase (Argon2id m=19 MiB t=2, AES-256-GCM); the phrase is never stored. Android backups are excluded, `FLAG_SECURE` blocks screenshots, and the release manifest requests no `INTERNET` permission (ML Kit's telemetry permission is stripped). An internal security review found 14 issues; the medium ones are fixed and covered by tests.
@@ -169,7 +212,7 @@ A random 256-bit key (DEK) encrypts the whole SQLite file. One copy lives in And
 | Threat | Defence |
 |---|---|
 | Lost or stolen phone | Encrypted database; key behind user authentication |
-| Unlocked phone in other hands | Auto-lock when backgrounded; screenshots blocked |
+| Unlocked phone in other hands | Auto-lock when backgrounded; screenshots blocked by default (a setting allows them until the app restarts) |
 | Copied database file | Unreadable without the DEK; system backups excluded |
 | Cloud, AI or analytics leaks | No network permission; OCR on the device |
 | Receipt photo metadata | EXIF removed; photo kept only if the user asks, encrypted |
@@ -190,11 +233,25 @@ A random 256-bit key (DEK) encrypts the whole SQLite file. One copy lives in And
 - **Widget and golden:** every screen; goldens at 360×690 and 430×932. Goldens are rendered on Windows, so CI skips them (`--exclude-tags golden`).
 - **Integration (device):** encrypted database on the device (`chacha20`) unreadable by plain SQLite; add an expense through the UI; create → lock → unlock → invalidated key → recovery; **real Keystore and real fingerprint** (the host touches the emulator's sensor with `adb emu finger touch 1`; round trip 1.1 s in a debug build). How to run: [`integration_test/README.md`](integration_test/README.md).
 - **Bugs these runs caught, now fixed:** a duplicate `GlobalKey` in the navigation shell after lock and unlock; R8 stripping ML Kit classes in release builds (OCR crashed only in release); the parser picking the cash amount instead of the total on real column-split OCR output.
-- **Measured on the emulator, not a phone:** receipt OCR took 2–4 s on an x86_64 emulator. Real-phone metrics are pending.
+
+### Results
+
+Every number states where it comes from. Nothing here was measured on a real phone yet.
+
+| Measure | Result | Source |
+|---|---|---|
+| Receipt parser on synthetic text | 20 / 20 total, 20 / 20 date, 20 / 20 merchant | `test/features/receipts/receipt_parser_test.dart`, synthetic receipts written with the parser |
+| Receipt parser on real ML Kit output | 1 / 1 (total 42.90, date, merchant) | ML Kit on an emulator reading the bundled demo photo; no paper receipt tested yet |
+| Receipt OCR, camera to review | 2–4 s | x86_64 emulator, release build, demo receipt |
+| Unlock with a real fingerprint | 1.1 s round trip | x86_64 emulator, debug build, `integration_test/biometric_test.dart` |
+| APK size | 39.1 MB arm64-v8a · 33.4 MB armeabi-v7a · 41.1 MB x86_64 | `flutter build apk --release --split-per-abi`, 2026-12-04 |
+| Network traffic | None possible | No `INTERNET` permission in the merged release manifest |
+
+Reproduce: `flutter test test/features/receipts`, `flutter test integration_test` (see its README), and *Ajustes → Diagnóstico* in the app for latencies.
 
 ## 9. Try it
 
-**Minimum requirements:** Android 9 (API 28) or newer with a screen lock (PIN, pattern or biometrics) set up. Most phones from recent years need the `arm64-v8a` APK. iOS is not built yet.
+**Minimum requirements:** Android 9 (API 28) or newer with a screen lock and an enrolled fingerprint or face. The Keystore key requires biometrics on every read, so a PIN alone is not enough on Android. Most phones from recent years need the `arm64-v8a` APK. iOS is not built yet.
 
 1. On the phone, tap **Download APK (arm64)** above or scan the QR code: it downloads [`cofre-arm64-v8a.apk`](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-arm64-v8a.apk) from the latest release.
 2. For old 32-bit phones use [`cofre-armeabi-v7a.apk`](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-armeabi-v7a.apk); for emulators, [`cofre-x86_64.apk`](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-x86_64.apk).
@@ -353,11 +410,23 @@ gitGraph
    branch hotfix/ci-jdk
    commit id: "CI on JDK 25"
    checkout main
-   merge hotfix/ci-jdk tag: "v0.1.0"
+   merge hotfix/ci-jdk
    checkout staging
    merge hotfix/ci-jdk
    checkout develop
    merge hotfix/ci-jdk
+   branch docs/readme-standard
+   commit id: "README standard, SECURITY.md"
+   checkout develop
+   branch docs/architecture
+   commit id: "Architecture doc and ADRs"
+   checkout develop
+   merge docs/architecture
+   merge docs/readme-standard
+   checkout staging
+   merge develop
+   checkout main
+   merge staging tag: "v0.1.0"
 ```
 
 ### How to contribute
@@ -382,16 +451,16 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. In short:
 - **Font:** [Sora](https://fonts.google.com/specimen/Sora) by The Sora Project Authors, SIL Open Font License 1.1 ([assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
 - **Libraries:** Flutter, Riverpod, go_router, drift, sqlite3 and SQLite3MultipleCiphers, cryptography, local_auth, flutter_secure_storage, Google ML Kit, nfc_manager, fl_chart and others; versions and licences in [NOTICE.md](NOTICE.md).
 - **Originals:** illustrations (drawn in code), recovery word list, receipt parser, sample receipts and the QR code (generated locally with the `qr` Dart package). Cashew, Flow and Monekin (GPL/AGPL) were studied for UX ideas only; no code was copied.
-- **Author:** [Daniel Yataco](https://github.com/danielyatacoblas)
+- **Author:** Daniel Yataco · [GitHub @danielyatacoblas](https://github.com/danielyatacoblas) <!-- TODO: LinkedIn -->
 
 ---
 
 ## Resumen en español
 
-**Cofre** es una libreta de gastos privada para Android. Todo vive cifrado en el teléfono y se abre con tu huella, tu rostro o tu PIN. Escaneas un recibo y el gasto se llena solo con OCR en el equipo, o tocas una etiqueta NFC propia y tu café queda registrado. Sin cuenta, sin nube y sin conectar el banco.
+**Cofre** es una libreta de gastos privada para Android. Todo vive cifrado en el teléfono y se abre con tu huella o tu rostro; la frase de recuperación es la llave de respaldo. Escaneas un recibo y el gasto se llena solo con OCR en el equipo, o tocas una etiqueta NFC propia y tu café queda registrado. Sin cuenta, sin nube y sin conectar el banco.
 
 - **Problema:** las apps de presupuesto piden tus credenciales bancarias o subir tus datos, y mucho del gasto diario en efectivo nunca llega al banco.
 - **Para quién:** personas que cuidan su privacidad, freelancers que pagan de su bolsillo, hogares con mucho gasto en efectivo, y equipos fintech, cooperativas o contadores que buscan un módulo offline-first.
 - **Calidad:** 159 pruebas automáticas, CI en cada push y 4/4 pruebas de integración en emulador, incluida una huella real.
-- **Probarlo:** descarga [`cofre-arm64-v8a.apk`](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-arm64-v8a.apk) de la última versión (Android 9+ con bloqueo de pantalla). Play Protect puede advertir que la app es desconocida.
+- **Probarlo:** descarga [`cofre-arm64-v8a.apk`](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-arm64-v8a.apk) de la última versión (Android 9+ con huella o rostro registrados). Play Protect puede advertir que la app es desconocida.
 - **Pendiente:** métricas en teléfono real, build de iOS (requiere Mac) y publicación en Google Play.

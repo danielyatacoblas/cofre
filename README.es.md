@@ -1,6 +1,6 @@
 # Cofre (resumen en español)
 
-Libreta de gastos para Android e iOS que vive solo en tu teléfono, en una bóveda cifrada que abre tu huella, tu rostro o tu PIN. Escaneas un recibo y el OCR lo lee en el equipo; tocas una etiqueta NFC propia y el gasto queda registrado. Proyecto de portafolio con datos de demo: sin cuentas, sin nube, sin analítica, y nunca lee tarjetas bancarias.
+Libreta de gastos para Android e iOS que vive solo en tu teléfono, en una bóveda cifrada que abre tu huella o tu rostro. Escaneas un recibo y el OCR lo lee en el equipo; tocas una etiqueta NFC propia y el gasto queda registrado. Proyecto de portafolio con datos de demo: sin cuentas, sin nube, sin analítica, y nunca lee tarjetas bancarias.
 
 **Qué demuestra**
 - Flutter con hardware real: biometría, Keystore/Keychain, cámara + ML Kit (OCR y escáner de documentos), NFC NDEF y deep links.
