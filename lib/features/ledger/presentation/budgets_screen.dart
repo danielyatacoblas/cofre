@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/design/design.dart';
 import '../../../core/format/money.dart';
 import '../domain/ledger_models.dart';
@@ -122,6 +124,7 @@ class _BudgetTile extends ConsumerWidget {
     } else {
       await repo.setBudget(progress.category.id, month, result);
     }
+    if (context.mounted) ref.read(hapticsProvider).light();
   }
 
   @override

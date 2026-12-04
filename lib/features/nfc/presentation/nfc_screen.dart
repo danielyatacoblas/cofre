@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/db/database.dart';
 import '../../../core/format/money.dart';
 import '../../../core/platform/nfc_tag_service.dart';
@@ -30,6 +32,7 @@ class NfcScreen extends ConsumerWidget {
       final result = await ref
           .read(nfcRepositoryProvider)
           .registerTap(uuid, startedAt: sw);
+      _feel(ref, result);
       messenger.showSnackBar(SnackBar(content: Text(tapMessage(result))));
     } on NfcTagException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
@@ -163,6 +166,7 @@ class NfcScreen extends ConsumerWidget {
                                     final result = await ref
                                         .read(nfcRepositoryProvider)
                                         .registerTap(t.tagUuid);
+                                    _feel(ref, result);
                                     if (context.mounted) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
@@ -207,6 +211,13 @@ class NfcScreen extends ConsumerWidget {
         label: const Text('Plantilla'),
       ),
     );
+  }
+}
+
+/// Light tap when an expense was logged; nothing for ignored reads.
+void _feel(WidgetRef ref, TapResult r) {
+  if (r.outcome == TapOutcome.created) {
+    ref.read(hapticsProvider).light();
   }
 }
 

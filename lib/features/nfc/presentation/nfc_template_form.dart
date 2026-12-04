@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/db/database.dart';
 import '../../../core/format/money.dart';
 import '../../../core/platform/nfc_tag_service.dart';
@@ -47,6 +49,7 @@ class _NfcTemplateFormScreenState extends ConsumerState<NfcTemplateFormScreen> {
           amountCents: parseMoneyInput(_amount.text)!,
           merchant: _merchant.text,
         );
+    if (mounted) ref.read(hapticsProvider).light();
     final nfcOn =
         await ref.read(nfcTagServiceProvider).state() == NfcState.enabled;
     if (!nfcOn) {
@@ -115,7 +118,10 @@ class _NfcTemplateFormScreenState extends ConsumerState<NfcTemplateFormScreen> {
                 for (final c in categories)
                   DropdownMenuItem(value: c.id, child: Text(c.name)),
               ],
-              onChanged: (v) => setState(() => _categoryId = v),
+              onChanged: (v) {
+                ref.read(hapticsProvider).selection();
+                setState(() => _categoryId = v);
+              },
               validator: (v) => v == null ? 'Elige una categoría' : null,
             ),
             const SizedBox(height: 16),

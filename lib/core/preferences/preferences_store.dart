@@ -8,33 +8,46 @@ import 'package:path_provider/path_provider.dart';
 /// vault is unlocked (the lock screen already uses the chosen theme).
 @immutable
 class Preferences {
-  const Preferences({this.themeMode = ThemeMode.system});
+  const Preferences({this.themeMode = ThemeMode.system, this.haptics = true});
 
   final ThemeMode themeMode;
 
-  Preferences copyWith({ThemeMode? themeMode}) =>
-      Preferences(themeMode: themeMode ?? this.themeMode);
+  /// Vibration on key actions ("Vibración" in Ajustes).
+  final bool haptics;
 
-  Map<String, Object?> toJson() => {'themeMode': themeMode.name};
+  Preferences copyWith({ThemeMode? themeMode, bool? haptics}) => Preferences(
+    themeMode: themeMode ?? this.themeMode,
+    haptics: haptics ?? this.haptics,
+  );
+
+  Map<String, Object?> toJson() => {
+    'themeMode': themeMode.name,
+    'haptics': haptics,
+  };
 
   /// Unknown or missing values fall back to the defaults.
   factory Preferences.fromJson(Object? json) {
     if (json is! Map<String, Object?>) return const Preferences();
     final mode = json['themeMode'];
+    final haptics = json['haptics'];
     return Preferences(
       themeMode: ThemeMode.values.firstWhere(
         (m) => m.name == mode,
         orElse: () => ThemeMode.system,
       ),
+      // Files written before 0.3.0 have no field: vibration stays on.
+      haptics: haptics is bool ? haptics : true,
     );
   }
 
   @override
   bool operator ==(Object other) =>
-      other is Preferences && other.themeMode == themeMode;
+      other is Preferences &&
+      other.themeMode == themeMode &&
+      other.haptics == haptics;
 
   @override
-  int get hashCode => themeMode.hashCode;
+  int get hashCode => Object.hash(themeMode, haptics);
 }
 
 abstract interface class PreferencesStore {

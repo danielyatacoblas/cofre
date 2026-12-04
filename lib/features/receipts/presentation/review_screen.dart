@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/db/database.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/format/money.dart';
@@ -91,6 +93,7 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
       await MetricsRepository(db).record('ocr_ms', scan.ocrMs);
     });
     if (!mounted) return;
+    ref.read(hapticsProvider).light();
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Gasto guardado.')));
     context.go('/tx');
@@ -222,7 +225,10 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
                     ),
                   ),
               ],
-              onChanged: (v) => setState(() => _categoryId = v),
+              onChanged: (v) {
+                ref.read(hapticsProvider).selection();
+                setState(() => _categoryId = v);
+              },
               validator: (v) => v == null ? 'Elige una categoría' : null,
             ),
             const SizedBox(height: 16),

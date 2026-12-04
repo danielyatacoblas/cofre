@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/platform/receipt_capture.dart';
 import '../domain/receipt_service.dart';
 import 'receipt_providers.dart';
@@ -42,6 +44,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   void _fail(String message) {
     if (!mounted) return;
+    ref.read(hapticsProvider).error();
     setState(() {
       _busy = false;
       _error = '$message Puedes registrar el gasto a mano.';

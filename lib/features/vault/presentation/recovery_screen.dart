@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/crypto/recovery_phrase.dart';
 import 'vault_controller.dart';
 
@@ -32,6 +34,7 @@ class _RecoveryScreenState extends ConsumerState<RecoveryScreen> {
             'Escribe las ${RecoveryPhrase.wordCount} palabras de tu frase, '
             'separadas por espacios.',
       );
+      ref.read(hapticsProvider).error();
       return;
     }
     setState(() {
