@@ -222,10 +222,10 @@ class _IntroState extends State<_Intro> {
             children: [
               Text('Cofre', style: text.titleLarge),
               const Spacer(),
-              const Icon(
+              Icon(
                 Icons.cloud_off_rounded,
                 size: 18,
-                color: CofreColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
               const SizedBox(width: 6),
               Text('Sin nube', style: text.labelMedium),
@@ -257,7 +257,7 @@ class _IntroState extends State<_Intro> {
                             Text(
                               body,
                               style: text.bodyLarge?.copyWith(
-                                color: CofreColors.textSecondary,
+                                color: context.palette.textSecondary,
                               ),
                             ),
                           ],
@@ -278,7 +278,9 @@ class _IntroState extends State<_Intro> {
                   width: i == _page ? 22 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: i == _page ? CofreColors.lime : CofreColors.outline,
+                    color: i == _page
+                        ? context.palette.accentInk
+                        : context.palette.outline,
                     borderRadius: BorderRadius.circular(CofreRadius.pill),
                   ),
                 ),

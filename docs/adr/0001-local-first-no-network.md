@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-04
-- Author: Daniel Yataco
+- Author: [danielyatacoblas](https://github.com/danielyatacoblas)
 
 ## Context
 

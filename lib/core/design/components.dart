@@ -105,7 +105,7 @@ class BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final amountStyle = text.displaySmall!.copyWith(
-      color: CofreColors.textPrimary,
+      color: CofreColors.onGradient,
       fontSize: 38,
     );
     return Hero(
@@ -138,15 +138,13 @@ class BalanceCard extends StatelessWidget {
                         Text(
                           label,
                           style: text.labelLarge?.copyWith(
-                            color: CofreColors.textPrimary.withValues(
-                              alpha: 0.8,
-                            ),
+                            color: CofreColors.onGradient,
                           ),
                         ),
                         const Spacer(),
                         const Icon(
                           Icons.shield_moon_outlined,
-                          color: CofreColors.textPrimary,
+                          color: CofreColors.onGradient,
                           size: 20,
                         ),
                       ],
@@ -204,24 +202,25 @@ class _CardTexturePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Dark rounded surface used for sections.
+/// Rounded surface used for sections; [color] defaults to the palette
+/// surface.
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(CofreSpace.md),
     this.onTap,
-    this.color = CofreColors.surface,
+    this.color,
   });
 
   final Widget child;
   final EdgeInsets padding;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: color,
+    color: color ?? context.palette.surface,
     borderRadius: CofreRadius.card,
     child: InkWell(
       borderRadius: CofreRadius.card,
@@ -339,7 +338,7 @@ class SectionHeader extends StatelessWidget {
   );
 }
 
-/// Round icon button on a dark surface (app bar actions).
+/// Round icon button on a surface circle (app bar actions).
 class CircleIconButton extends StatelessWidget {
   const CircleIconButton({
     super.key,
@@ -357,8 +356,8 @@ class CircleIconButton extends StatelessWidget {
     tooltip: tooltip,
     onPressed: onPressed,
     style: IconButton.styleFrom(
-      backgroundColor: CofreColors.surface,
-      foregroundColor: CofreColors.textPrimary,
+      backgroundColor: context.palette.surface,
+      foregroundColor: context.palette.textPrimary,
       fixedSize: const Size.square(44),
     ),
     icon: Icon(icon, size: 20),

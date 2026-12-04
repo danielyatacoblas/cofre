@@ -19,33 +19,35 @@ void main() {
   };
   for (final screen in screens.entries) {
     for (final size in sizes.entries) {
-      final name = '${screen.key}_${size.key}_dark';
-      testWidgets('golden $name', (tester) async {
-        tester.view.physicalSize = size.value * 3;
-        tester.view.devicePixelRatio = 3;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              vaultControllerProvider.overrideWith(
-                () => ScriptedVaultController(
-                  const VaultState(VaultStatus.locked),
+      for (final brightness in Brightness.values) {
+        final name = '${screen.key}_${size.key}_${brightness.name}';
+        testWidgets('golden $name', (tester) async {
+          tester.view.physicalSize = size.value * 3;
+          tester.view.devicePixelRatio = 3;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                vaultControllerProvider.overrideWith(
+                  () => ScriptedVaultController(
+                    const VaultState(VaultStatus.locked),
+                  ),
                 ),
+              ],
+              child: MaterialApp(
+                debugShowCheckedModeBanner: false,
+                theme: buildTheme(brightness),
+                home: screen.value(),
               ),
-            ],
-            child: MaterialApp(
-              debugShowCheckedModeBanner: false,
-              theme: buildTheme(Brightness.dark),
-              home: screen.value(),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('files/$name.png'),
-        );
-      });
+          );
+          await tester.pumpAndSettle();
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('files/$name.png'),
+          );
+        });
+      }
     }
   }
 }

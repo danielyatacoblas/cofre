@@ -21,7 +21,7 @@ void main() {
 
   for (final screen in screens.entries) {
     for (final size in sizes.entries) {
-      for (final brightness in const [Brightness.dark]) {
+      for (final brightness in Brightness.values) {
         final name = '${screen.key}_${size.key}_${brightness.name}';
         testWidgets('golden $name', (tester) async {
           final db = await openTestDb(tester);

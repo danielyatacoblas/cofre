@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/design/tokens.dart';
 import '../core/platform/lock_guard.dart';
+import '../features/settings/presentation/appearance_providers.dart';
 import 'deep_links.dart';
 import '../features/vault/presentation/vault_controller.dart';
 import 'router.dart';
@@ -50,8 +52,11 @@ class _CofreAppState extends ConsumerState<CofreApp> {
     return MaterialApp.router(
       title: 'Cofre',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.dark),
-      themeMode: ThemeMode.dark,
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: ref.watch(themeModeProvider),
+      themeAnimationDuration: CofreMotion.medium,
+      themeAnimationCurve: CofreMotion.curve,
       routerConfig: ref.watch(routerProvider),
     );
   }

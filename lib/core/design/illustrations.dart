@@ -20,13 +20,19 @@ class CofreIllustration extends StatelessWidget {
       CofreArt.receipt => 'Ilustración de un recibo escaneado',
       CofreArt.tag => 'Ilustración de una etiqueta NFC',
     },
-    child: CustomPaint(size: Size.square(size), painter: _ArtPainter(art)),
+    child: CustomPaint(
+      size: Size.square(size),
+      painter: _ArtPainter(art, context.palette),
+    ),
   );
 }
 
 class _ArtPainter extends CustomPainter {
-  _ArtPainter(this.art);
+  _ArtPainter(this.art, this.palette);
   final CofreArt art;
+
+  /// Ink strokes follow the theme so they stay visible on light canvases.
+  final CofrePalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -84,7 +90,7 @@ class _ArtPainter extends CustomPainter {
       2.2,
       false,
       Paint()
-        ..color = CofreColors.textSecondary.withValues(alpha: 0.35)
+        ..color = palette.textSecondary.withValues(alpha: 0.35)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
@@ -99,7 +105,7 @@ class _ArtPainter extends CustomPainter {
       i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
     }
     path.close();
-    canvas.drawPath(path, Paint()..color = CofreColors.lime);
+    canvas.drawPath(path, Paint()..color = palette.accentInk);
   }
 
   void _lock(Canvas canvas, double s, Offset c) {
@@ -112,7 +118,7 @@ class _ArtPainter extends CustomPainter {
       Radius.circular(s * 0.06),
     );
     final shackle = Paint()
-      ..color = CofreColors.textPrimary
+      ..color = palette.textPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 0.045
       ..strokeCap = StrokeCap.round;
@@ -164,7 +170,15 @@ class _ArtPainter extends CustomPainter {
         ..lineTo(left + w * (i - 1) / teeth, top + h);
     }
     path.close();
-    canvas.drawPath(path, Paint()..color = CofreColors.textPrimary);
+    canvas.drawPath(path, Paint()..color = CofreColors.paper);
+    // Edge so the paper reads on a light canvas too.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = palette.textPrimary.withValues(alpha: 0.25)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.006,
+    );
     final ink = Paint()..color = CofreColors.onPastel.withValues(alpha: 0.75);
     for (var i = 0; i < 4; i++) {
       canvas.drawRRect(
@@ -189,7 +203,7 @@ class _ArtPainter extends CustomPainter {
     );
     // Scan frame corners.
     final frame = Paint()
-      ..color = CofreColors.lime
+      ..color = palette.accentInk
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 0.018
       ..strokeCap = StrokeCap.round;
@@ -211,10 +225,10 @@ class _ArtPainter extends CustomPainter {
       Rect.fromCenter(center: c, width: s * 0.3, height: s * 0.3),
       Radius.circular(s * 0.15),
     );
-    canvas.drawRRect(tag, Paint()..color = CofreColors.textPrimary);
+    canvas.drawRRect(tag, Paint()..color = palette.textPrimary);
     canvas.drawCircle(c, s * 0.05, Paint()..color = CofreColors.lime);
     final wave = Paint()
-      ..color = CofreColors.lime
+      ..color = palette.accentInk
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 0.022
       ..strokeCap = StrokeCap.round;
@@ -227,5 +241,6 @@ class _ArtPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ArtPainter old) => old.art != art;
+  bool shouldRepaint(covariant _ArtPainter old) =>
+      old.art != art || old.palette != palette;
 }
