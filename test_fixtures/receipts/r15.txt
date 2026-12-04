@@ -1,0 +1,13 @@
+==============================
+    PIZZERIA BELLA NAPOLI
+==============================
+RUC: 20000000015
+Av. Larco 555, Miraflores
+Boleta de Venta: B020-0001010
+Fecha: 30/11/2026   Hora: 20:31
+2 PIZZA FAMILIAR AMERICANA  79.80
+1 GASEOSA 1.5L               8.00
+TOTAL                       87.80
+DESCUENTO 20%              -17.56
+TOTAL A PAGAR S/            70.24
+PROPINA                      7.00

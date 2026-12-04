@@ -1,0 +1,10 @@
+Panaderia Dulce Hogar
+RUC 20000000011
+Jr. Junin 880 - Breña
+Lima, 3 de diciembre de 2026
+4 PAN FRANCES           2.00
+1 TORTA CHOCOLATE      45.00
+1 EMPANADA CARNE        5.50
+MONTO TOTAL S/         52.50
+Recibido S/            60.00
+Vuelto S/               7.50

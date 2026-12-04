@@ -1,0 +1,13 @@
+MINIMARKET LOS ANDES
+RUC:20000000009
+Av. Brasil 1550 - Jesus Maria
+Ticket 000123
+28-nov-26 21:05
+GALLETAS SODA            2.50
+YOGURT 1L                7.90
+PAN MOLDE               11.60
+CERVEZA 6PK             13.00
+
+TOTAL
+S/
+35.00

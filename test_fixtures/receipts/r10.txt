@@ -1,0 +1,12 @@
+LIBRERIA PAPELITOS
+NIT 900000000-1
+Calle 10 # 5-20
+Factura de venta No. FV-4521
+Fecha: 05/11/2026
+CUADERNO X100        $ 8,50
+LAPICEROS X3         $ 4,20
+Subtotal             $ 12,70
+IVA 19%              $ 2,41
+Total                $ 15,11
+Efectivo             $ 20,00
+Cambio               $ 4,89
