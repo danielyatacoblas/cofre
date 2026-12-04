@@ -1,6 +1,6 @@
 # Device flow test
 
-`app_flow_test.dart` runs on a physical Android phone (create vault → lock →
+`app_flow_test.dart` runs on an Android phone or emulator (create vault → lock →
 unlock → invalidated key → recovery).
 
 `integration_test` is not in `dev_dependencies` on purpose: with Flutter

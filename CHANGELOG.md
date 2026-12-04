@@ -9,7 +9,7 @@ All notable changes to Cofre are documented here. The format follows
 First public release. Android only.
 
 ### Added
-- Encrypted vault: the whole SQLite database is encrypted with SQLite3MultipleCiphers (`chacha20`); the key is released by Android Keystore after biometric or PIN authentication.
+- Encrypted vault: the whole SQLite database is encrypted with SQLite3MultipleCiphers (`chacha20`); the key is released by Android Keystore after biometric authentication.
 - 16-word recovery phrase (Argon2id + AES-256-GCM) to recover access after a new fingerprint or phone.
 - Ledger: accounts, categories, income and expenses, filters, monthly balance.
 - Analytics and budgets: category rings, per-category limits, warning at 80 %, over-budget alerts.
