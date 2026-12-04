@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/crypto/key_wrap.dart';
 import '../../../core/crypto/recovery_phrase.dart';
 import 'phrase_grid.dart';
@@ -34,6 +36,7 @@ class _ChangePhraseScreenState extends ConsumerState<ChangePhraseScreen> {
   void _checkCurrent() {
     final p = RecoveryPhrase.tryParse(_current.text);
     if (p == null) {
+      ref.read(hapticsProvider).error();
       setState(() => _error = 'Escribe las 16 palabras de tu frase actual.');
       return;
     }
@@ -55,6 +58,8 @@ class _ChangePhraseScreenState extends ConsumerState<ChangePhraseScreen> {
       );
       context.pop();
     } on WrongPassphraseException {
+      if (!mounted) return;
+      ref.read(hapticsProvider).error();
       setState(() {
         _busy = false;
         _next = null;

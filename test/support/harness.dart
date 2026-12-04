@@ -1,3 +1,4 @@
+import 'package:cofre/app/localizations.dart';
 import 'package:cofre/app/theme.dart';
 import 'package:cofre/core/db/database.dart';
 import 'package:cofre/features/ledger/data/seed.dart';
@@ -47,6 +48,8 @@ Future<GoRouter> pumpScreen(
   List<RouteBase> extraRoutes = const [],
   Brightness brightness = Brightness.light,
   Size? size,
+  TextScaler? textScaler,
+  List<Override> overrides = const [],
 }) async {
   if (size != null) {
     tester.view.physicalSize = size * 3;
@@ -61,14 +64,26 @@ Future<GoRouter> pumpScreen(
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: dbOverrides(db),
+      overrides: [...dbOverrides(db), ...overrides],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
+        localizationsDelegates: const [CofreMaterialLocalizations.delegate],
         theme: buildTheme(brightness),
         routerConfig: router,
+        builder: (context, child) =>
+            withTextScaler(context, child!, textScaler),
       ),
     ),
   );
   await tester.pumpAndSettle();
   return router;
 }
+
+/// Applies [scaler] (if any) below the app's own MediaQuery.
+Widget withTextScaler(BuildContext context, Widget child, TextScaler? scaler) =>
+    scaler == null
+    ? child
+    : MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: scaler),
+        child: child,
+      );

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:cofre/core/platform/biometric_gate.dart';
+import 'package:cofre/core/platform/haptics.dart';
 import 'package:cofre/core/platform/key_vault.dart';
 
 class FakeBiometricGate implements BiometricGate {
@@ -68,4 +69,20 @@ class FakeKeyVault implements KeyVault {
     _key = null;
     _invalidated = false;
   }
+}
+
+enum HapticEvent { light, selection, error }
+
+/// Records every haptic in order instead of moving a motor.
+class FakeHaptics implements Haptics {
+  final events = <HapticEvent>[];
+
+  @override
+  void light() => events.add(HapticEvent.light);
+
+  @override
+  void selection() => events.add(HapticEvent.selection);
+
+  @override
+  void error() => events.add(HapticEvent.error);
 }

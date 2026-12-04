@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../format/money.dart';
+import 'illustrations.dart';
 import 'tokens.dart';
 
 // ------------------------------------------------------------------- money
@@ -16,6 +17,7 @@ class MoneyText extends StatelessWidget {
     this.currency = 'PEN',
     this.signed = false,
     this.color,
+    this.semanticsPrefix,
   });
 
   final int cents;
@@ -23,6 +25,9 @@ class MoneyText extends StatelessWidget {
   final String currency;
   final bool signed;
   final Color? color;
+
+  /// Read before the amount, e.g. "Saldo del mes".
+  final String? semanticsPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +39,9 @@ class MoneyText extends StatelessWidget {
     final dot = full.lastIndexOf('.');
     final whole = full.substring(0, dot);
     final decimals = full.substring(dot);
+    final spoken = spokenMoney(cents, currency: currency, signed: signed);
     return Semantics(
-      label: full,
+      label: semanticsPrefix == null ? spoken : '$semanticsPrefix, $spoken',
       excludeSemantics: true,
       child: Text.rich(
         TextSpan(
@@ -66,20 +72,30 @@ class AnimatedMoney extends StatelessWidget {
     this.style,
     this.color,
     this.duration = CofreMotion.slow,
+    this.semanticsPrefix,
   });
 
   final int cents;
   final TextStyle? style;
   final Color? color;
   final Duration duration;
+  final String? semanticsPrefix;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: cents.toDouble()),
-    duration: duration,
-    curve: CofreMotion.curve,
-    builder: (_, v, _) => MoneyText(v.round(), style: style, color: color),
-  );
+  Widget build(BuildContext context) {
+    final spoken = spokenMoney(cents);
+    // Screen readers get the final value once, not every animation frame.
+    return Semantics(
+      label: semanticsPrefix == null ? spoken : '$semanticsPrefix, $spoken',
+      excludeSemantics: true,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: cents.toDouble()),
+        duration: duration,
+        curve: CofreMotion.curve,
+        builder: (_, v, _) => MoneyText(v.round(), style: style, color: color),
+      ),
+    );
+  }
 }
 
 // ------------------------------------------------------------------- cards
@@ -133,29 +149,42 @@ class BalanceCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          label,
-                          style: text.labelLarge?.copyWith(
-                            color: CofreColors.onGradient,
+                    // The amount below reads the label with it.
+                    ExcludeSemantics(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              label,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.labelLarge?.copyWith(
+                                color: CofreColors.onGradient,
+                              ),
+                            ),
                           ),
-                        ),
-                        const Spacer(),
-                        const Icon(
-                          Icons.shield_moon_outlined,
-                          color: CofreColors.onGradient,
-                          size: 20,
-                        ),
-                      ],
+                          const Icon(
+                            Icons.shield_moon_outlined,
+                            color: CofreColors.onGradient,
+                            size: 20,
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: CofreSpace.sm),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: animate
-                          ? AnimatedMoney(cents, style: amountStyle)
-                          : MoneyText(cents, style: amountStyle),
+                          ? AnimatedMoney(
+                              cents,
+                              style: amountStyle,
+                              semanticsPrefix: label,
+                            )
+                          : MoneyText(
+                              cents,
+                              style: amountStyle,
+                              semanticsPrefix: label,
+                            ),
                     ),
                     if (footer != null) ...[
                       const SizedBox(height: CofreSpace.md),
@@ -264,52 +293,59 @@ class PastelTile extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: ink,
-                  shape: BoxShape.circle,
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    color: ink,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: color, size: 22),
                 ),
-                child: Icon(icon, color: color, size: 22),
-              ),
-              const SizedBox(width: CofreSpace.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall?.copyWith(color: ink),
-                    ),
-                    if (subtitle != null)
+                const SizedBox(width: CofreSpace.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Text(
-                        subtitle!,
+                        title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(
-                          color: ink.withValues(alpha: 0.65),
-                        ),
+                        style: text.titleSmall?.copyWith(color: ink),
                       ),
-                  ],
-                ),
-              ),
-              if (badge != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: Icon(
-                    badge,
-                    size: 16,
-                    color: ink.withValues(alpha: 0.6),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(
+                            color: ink.withValues(alpha: 0.65),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              ?trailing,
-            ],
+                if (badge != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Icon(
+                      badge,
+                      size: 16,
+                      color: ink.withValues(alpha: 0.6),
+                    ),
+                  ),
+                if (trailing != null)
+                  // Large text: shrink the amount instead of overflowing.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.45),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: trailing),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -327,13 +363,20 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: CofreSpace.lg, bottom: CofreSpace.sm),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        ),
-        ?action,
-      ],
+    child: LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          Expanded(
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          // Large text: the action wraps instead of pushing the title out.
+          if (action != null)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+              child: action,
+            ),
+        ],
+      ),
     ),
   );
 }
@@ -358,7 +401,7 @@ class CircleIconButton extends StatelessWidget {
     style: IconButton.styleFrom(
       backgroundColor: context.palette.surface,
       foregroundColor: context.palette.textPrimary,
-      fixedSize: const Size.square(44),
+      fixedSize: const Size.square(48),
     ),
     icon: Icon(icon, size: 20),
   );
@@ -376,6 +419,99 @@ class Dot extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
   );
+}
+
+// ------------------------------------------------------------ empty states
+
+/// A button shown by [EmptyState].
+class EmptyStateAction {
+  const EmptyStateAction(this.label, this.onPressed, {this.key, this.icon});
+  final String label;
+  final VoidCallback onPressed;
+  final Key? key;
+  final IconData? icon;
+}
+
+/// Illustrated empty or error state: art, title, one line of explanation
+/// and up to two actions (the first one is the main one).
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.art,
+    required this.title,
+    required this.message,
+    this.action,
+    this.secondaryAction,
+    this.artSize = 148,
+  });
+
+  final CofreArt art;
+  final String title;
+  final String message;
+  final EmptyStateAction? action;
+  final EmptyStateAction? secondaryAction;
+  final double artSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    Widget button(EmptyStateAction a, {required bool primary}) {
+      final label = Text(a.label, textAlign: TextAlign.center);
+      if (primary) {
+        return a.icon == null
+            ? FilledButton(key: a.key, onPressed: a.onPressed, child: label)
+            : FilledButton.icon(
+                key: a.key,
+                onPressed: a.onPressed,
+                icon: Icon(a.icon),
+                label: label,
+              );
+      }
+      return TextButton(key: a.key, onPressed: a.onPressed, child: label);
+    }
+
+    const padding = EdgeInsets.symmetric(
+      horizontal: CofreSpace.lg,
+      vertical: CofreSpace.md,
+    );
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CofreIllustration(art, size: artSize),
+        const SizedBox(height: CofreSpace.sm),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: text.titleMedium?.copyWith(color: context.palette.textPrimary),
+        ),
+        const SizedBox(height: CofreSpace.xxs),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: text.bodyMedium?.copyWith(
+            color: context.palette.textSecondary,
+          ),
+        ),
+        if (action != null) ...[
+          const SizedBox(height: CofreSpace.md),
+          button(action!, primary: true),
+        ],
+        if (secondaryAction != null) ...[
+          const SizedBox(height: CofreSpace.xxs),
+          button(secondaryAction!, primary: false),
+        ],
+      ],
+    );
+    // Inside a list it just takes its height; filling a screen it centres
+    // and scrolls when large text does not fit.
+    return LayoutBuilder(
+      builder: (context, box) => box.hasBoundedHeight
+          ? Center(
+              child: SingleChildScrollView(padding: padding, child: content),
+            )
+          : Padding(padding: padding, child: content),
+    );
+  }
 }
 
 // ------------------------------------------------------------------ charts
