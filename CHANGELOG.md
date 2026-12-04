@@ -4,6 +4,23 @@ All notable changes to Cofre are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-04
+
+Polish: accessibility, haptics, empty states and an app icon.
+
+### Added
+- Accessibility: every tappable control is at least 48 dp; icon-only buttons have Spanish labels; TalkBack reads amounts as words ("3233 soles con 66 céntimos") and the balance once, with its final value; decorative illustrations are hidden from screen readers.
+- Text scaling to 200 % without overflow on a 360 × 690 screen, checked by tests, plus Flutter's tap-target, label and text-contrast guideline tests in both themes.
+- Haptic feedback when an expense, budget or tag template is saved, an NFC tap is logged and the vault opens, and an error vibration on a failed unlock, failed OCR or wrong recovery phrase. *Ajustes → Vibración* turns it off.
+- Illustrated empty and error states (empty month, filters with no results, no budgets, no NFC templates, analytics with no data, a receipt with no readable text) with an action to continue.
+- App icon: a padlock on the brand lime, with Android adaptive and themed icons and every iOS size.
+- `tool/capture_demo.py --flow` records the main flow from the demo build for the README video.
+
+### Changed
+- The app's copy says the vault opens with a fingerprint or face. Android requires biometrics for the key, so a PIN alone never opened it.
+- Framework labels (back, menus, date picker) are in Spanish.
+- A photo with no readable text shows an error state with *Registrar a mano* and *Intentar de nuevo* instead of an empty review screen.
+
 ## [0.2.0] - 2026-12-04
 
 Light and dark themes.
@@ -46,5 +63,6 @@ First public release. Android only.
 - R8 removed ML Kit classes in release builds, so OCR crashed only in release.
 - Receipt parser chose the cash amount instead of the total on column-split OCR output.
 
+[0.3.0]: https://github.com/danielyatacoblas/cofre/releases/tag/v0.3.0
 [0.2.0]: https://github.com/danielyatacoblas/cofre/releases/tag/v0.2.0
 [0.1.0]: https://github.com/danielyatacoblas/cofre/releases/tag/v0.1.0

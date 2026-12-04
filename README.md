@@ -13,12 +13,12 @@
 
 ![Cofre: lock screen, home and transactions](docs/showcase.png)
 
-<img src="docs/media/demo.gif" alt="Demo: onboarding, biometric unlock, new expense, receipt OCR, analytics" width="300">
+<img src="docs/media/demo.gif" alt="Demo: app icon, onboarding, unlock, new expense, receipt OCR, analytics" width="300">
 
 [![Download APK (arm64)](https://img.shields.io/badge/Download_APK-arm64-F2E27A?style=for-the-badge&logo=android&logoColor=black&labelColor=0B0B0F)](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-arm64-v8a.apk)
 
 <img src="docs/qr-release.png" alt="QR code that downloads the arm64 APK" width="140"><br>
-<sub>Scan to download the APK on your phone · <a href="https://github.com/danielyatacoblas/cofre/releases/latest">all downloads</a> · <a href="docs/media/demo.mp4">full demo video (MP4, 48 s)</a></sub>
+<sub>Scan to download the APK on your phone · <a href="https://github.com/danielyatacoblas/cofre/releases/latest">all downloads</a> · <a href="docs/media/demo.mp4">full demo video (MP4, 71 s)</a></sub>
 
 </div>
 
@@ -70,6 +70,12 @@ Cofre is a private expense notebook. Every number lives in an encrypted vault on
 | **Receipt OCR:** document scanner or camera, EXIF stripped, text read on the device, review screen with confidence marks. | **Transactions:** filters by account and category, badges for receipt and NFC sources. | **Analytics & budgets:** spending rings, per-category limits, warning at 80 %, over-budget alerts. |
 
 Also: **NFC tags** (write `cofre://gasto?t=<uuid>` to your own NDEF tag and tap to log), **encrypted backup** (`.cofre` export and import with a password; plain CSV only behind a warning) and **diagnostics** (detected hardware and real latencies).
+
+### Accessible and polished
+
+- **Accessibility:** every tappable control is at least 48 dp, icon buttons have Spanish labels, TalkBack reads amounts as words, and text scales to 200 % without cut-off text. Flutter's tap-target, label and contrast guidelines are checked by tests in both themes.
+- **Haptics:** a light tap when you save or unlock, a distinct vibration on errors; *Ajustes → Vibración* turns it off.
+- **Empty and error states** with an illustration and a next step, e.g. *Agregar gasto* on an empty month or *Registrar a mano* when a receipt can't be read.
 
 ### Light and dark
 
@@ -233,8 +239,9 @@ A random 256-bit key (DEK) encrypts the whole SQLite file. One copy lives in And
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues (2026-12-04) |
-| Unit, widget, router and golden tests | 185 passing with `flutter test`, 28 of them golden (2026-12-04) |
-| CI on Ubuntu (goldens excluded) | `flutter analyze`, 157 tests and a release APK build on every push and pull request |
+| Unit, widget, router and golden tests | 251 passing with `flutter test`, 32 of them golden (2026-12-04) |
+| CI on Ubuntu (goldens excluded) | `flutter analyze`, 219 tests and a release APK build on every push and pull request |
+| Accessibility | Tap targets, labels and text contrast (Flutter guidelines) on 9 screens in both themes; no overflow at 200 % text (`test/a11y/accessibility_test.dart`) |
 | Contrast | WCAG 2.x AA for text in the light and dark palettes (`test/core/design/contrast_test.dart`) |
 | Integration tests on an Android 17 (API 37) x86_64 emulator | 4 / 4 passing (2026-12-03) |
 
@@ -319,13 +326,9 @@ Every fact below was read on the official page linked, on **2026-12-04**. Anythi
 **Shipped**
 - [x] 0.1.0: encrypted vault, biometric unlock, ledger and budgets, receipt OCR, NFC tags, encrypted backups
 - [x] 0.2.0: light, dark and system themes with AA contrast
+- [x] 0.3.0: accessibility, haptics, empty and error states, app icon
 
-**v0.3 (next): polish**
-- [ ] Accessibility: 48 dp touch targets, TalkBack labels, text scaling to 200 %
-- [ ] Haptic feedback on key actions, with a setting
-- [ ] Illustrated empty and error states
-
-**v0.4**
+**v0.4 (next)**
 - [ ] Real-phone metrics (unlock, OCR, NFC) published in this README
 - [ ] A set of real, anonymised receipts to measure parser accuracy
 - [ ] English UI (the app is in Spanish today)
@@ -353,7 +356,7 @@ Every fact below was read on the official page linked, on **2026-12-04**. Anythi
 
 **Hotfix policy:** a `hotfix/*` branch starts from `main`, enters `main` through a pull request, and is merged back into `staging` and `develop` so the fix is never lost in the next release.
 
-Real history of v0.1.0:
+Real history of v0.1.0 to v0.3.0:
 
 ```mermaid
 gitGraph
@@ -468,6 +471,29 @@ gitGraph
    merge develop
    checkout main
    merge staging tag: "v0.2.0"
+   checkout test/theme-goldens
+   branch feature/accessibility
+   commit id: "48 dp, TalkBack, large text"
+   branch feature/haptics
+   commit id: "Haptic feedback"
+   branch feature/empty-states
+   commit id: "Empty and error states"
+   checkout develop
+   merge feature/accessibility
+   merge feature/haptics
+   merge feature/empty-states
+   branch feature/app-icon
+   commit id: "App icon"
+   checkout develop
+   merge feature/app-icon
+   branch docs/polish
+   commit id: "Demo video, changelog 0.3.0"
+   checkout develop
+   merge docs/polish
+   checkout staging
+   merge develop
+   checkout main
+   merge staging tag: "v0.3.0"
 ```
 
 ### How to contribute
@@ -503,6 +529,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. In short:
 - **Problema:** las apps de presupuesto piden tus credenciales bancarias o subir tus datos, y mucho del gasto diario en efectivo nunca llega al banco.
 - **Para quién:** personas que cuidan su privacidad, freelancers que pagan de su bolsillo, hogares con mucho gasto en efectivo, y equipos fintech, cooperativas o contadores que buscan un módulo offline-first.
 - **Temas:** claro, oscuro o según el sistema (desde 0.2.0), con contraste AA verificado.
-- **Calidad:** 185 pruebas automáticas, CI en cada push y 4/4 pruebas de integración en emulador, incluida una huella real.
+- **Pulido (0.3.0):** accesibilidad (áreas de 48 dp, TalkBack, texto al 200 %), vibración háptica y estados vacíos ilustrados.
+- **Calidad:** 251 pruebas automáticas, CI en cada push y 4/4 pruebas de integración en emulador, incluida una huella real.
 - **Probarlo:** descarga [`cofre-arm64-v8a.apk`](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-arm64-v8a.apk) de la última versión (Android 9+ con huella o rostro registrados). Play Protect puede advertir que la app es desconocida.
 - **Pendiente:** métricas en teléfono real, build de iOS (requiere Mac) y publicación en Google Play.
