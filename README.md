@@ -22,7 +22,7 @@
 
 </div>
 
-> Portfolio project by [Daniel Yataco](https://github.com/danielyatacoblas). Every number in the screenshots and video is fictional.
+> Portfolio project by [danielyatacoblas](https://github.com/danielyatacoblas). Every number in the screenshots and video is fictional.
 
 **Contents:** [Problem](#2-the-problem) · [Purpose](#3-purpose--objective) · [Solution](#4-the-solution) · [Who it's for](#5-who-its-for) · [Value](#6-why-it-matters--value-proposition) · [Architecture](#7-architecture--tech) · [Quality](#8-quality) · [Try it](#9-try-it) · [Stores](#10-road-to-google-play--app-store) · [Roadmap](#11-roadmap) · [Gitflow](#branching-strategy-gitflow) · [License](#12-license-credits--author) · [Español](#resumen-en-español)
 
@@ -70,6 +70,14 @@ Cofre is a private expense notebook. Every number lives in an encrypted vault on
 | **Receipt OCR:** document scanner or camera, EXIF stripped, text read on the device, review screen with confidence marks. | **Transactions:** filters by account and category, badges for receipt and NFC sources. | **Analytics & budgets:** spending rings, per-category limits, warning at 80 %, over-budget alerts. |
 
 Also: **NFC tags** (write `cofre://gasto?t=<uuid>` to your own NDEF tag and tap to log), **encrypted backup** (`.cofre` export and import with a password; plain CSV only behind a warning) and **diagnostics** (detected hardware and real latencies).
+
+### Light and dark
+
+Light, dark or *follow the system*, chosen in *Ajustes → Apariencia* and applied from the lock screen on. Every text colour passes WCAG AA contrast in both themes, checked by `test/core/design/contrast_test.dart`.
+
+![The home and analytics screens in the light and dark themes](docs/screens/themes.png)
+
+<img src="docs/media/themes.gif" alt="Switching between the light and dark themes in Ajustes" width="260">
 
 ### Why these choices
 
@@ -225,12 +233,13 @@ A random 256-bit key (DEK) encrypts the whole SQLite file. One copy lives in And
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues (2026-12-04) |
-| Unit, widget, router and golden tests | 159 passing with `flutter test` (2026-12-04) |
-| CI on Ubuntu (goldens excluded) | `flutter analyze`, 145 tests and a release APK build on every push and pull request |
+| Unit, widget, router and golden tests | 185 passing with `flutter test`, 28 of them golden (2026-12-04) |
+| CI on Ubuntu (goldens excluded) | `flutter analyze`, 157 tests and a release APK build on every push and pull request |
+| Contrast | WCAG 2.x AA for text in the light and dark palettes (`test/core/design/contrast_test.dart`) |
 | Integration tests on an Android 17 (API 37) x86_64 emulator | 4 / 4 passing (2026-12-03) |
 
 - **Unit:** crypto (KDF bounds, key wrapping, tampering), encrypted database (unreadable by plain SQLite, wrong key, rekey), vault lifecycle (invalidated key, lock-during-unlock race), ledger and budgets, receipt parser over 20 synthetic receipts plus a real ML Kit capture, EXIF stripping, NDEF codec, `.cofre` archive (wrong password, tampered data, hostile KDF parameters), CSV formula-injection guard.
-- **Widget and golden:** every screen; goldens at 360×690 and 430×932. Goldens are rendered on Windows, so CI skips them (`--exclude-tags golden`).
+- **Widget and golden:** every screen; goldens in light and dark at 360×690 and 430×932. Goldens are rendered on Windows, so CI skips them (`--exclude-tags golden`).
 - **Integration (device):** encrypted database on the device (`chacha20`) unreadable by plain SQLite; add an expense through the UI; create → lock → unlock → invalidated key → recovery; **real Keystore and real fingerprint** (the host touches the emulator's sensor with `adb emu finger touch 1`; round trip 1.1 s in a debug build). How to run: [`integration_test/README.md`](integration_test/README.md).
 - **Bugs these runs caught, now fixed:** a duplicate `GlobalKey` in the navigation shell after lock and unlock; R8 stripping ML Kit classes in release builds (OCR crashed only in release); the parser picking the cash amount instead of the total on real column-split OCR output.
 
@@ -307,7 +316,16 @@ Every fact below was read on the official page linked, on **2026-12-04**. Anythi
 
 ## 11. Roadmap
 
-**v0.2 (next)**
+**Shipped**
+- [x] 0.1.0: encrypted vault, biometric unlock, ledger and budgets, receipt OCR, NFC tags, encrypted backups
+- [x] 0.2.0: light, dark and system themes with AA contrast
+
+**v0.3 (next): polish**
+- [ ] Accessibility: 48 dp touch targets, TalkBack labels, text scaling to 200 %
+- [ ] Haptic feedback on key actions, with a setting
+- [ ] Illustrated empty and error states
+
+**v0.4**
 - [ ] Real-phone metrics (unlock, OCR, NFC) published in this README
 - [ ] A set of real, anonymised receipts to measure parser accuracy
 - [ ] English UI (the app is in Spanish today)
@@ -427,6 +445,29 @@ gitGraph
    merge develop
    checkout main
    merge staging tag: "v0.1.0"
+   checkout develop
+   branch feature/theme-tokens
+   commit id: "Light and dark palettes"
+   branch feature/theme-selector
+   commit id: "Theme selector"
+   branch test/theme-goldens
+   commit id: "Goldens in both themes"
+   checkout develop
+   merge feature/theme-tokens
+   merge feature/theme-selector
+   branch docs/authorship
+   commit id: "Credit the GitHub handle"
+   checkout develop
+   merge test/theme-goldens
+   merge docs/authorship
+   branch docs/themes
+   commit id: "Theme screenshots and changelog"
+   checkout develop
+   merge docs/themes
+   checkout staging
+   merge develop
+   checkout main
+   merge staging tag: "v0.2.0"
 ```
 
 ### How to contribute
@@ -451,7 +492,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. In short:
 - **Font:** [Sora](https://fonts.google.com/specimen/Sora) by The Sora Project Authors, SIL Open Font License 1.1 ([assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
 - **Libraries:** Flutter, Riverpod, go_router, drift, sqlite3 and SQLite3MultipleCiphers, cryptography, local_auth, flutter_secure_storage, Google ML Kit, nfc_manager, fl_chart and others; versions and licences in [NOTICE.md](NOTICE.md).
 - **Originals:** illustrations (drawn in code), recovery word list, receipt parser, sample receipts and the QR code (generated locally with the `qr` Dart package). Cashew, Flow and Monekin (GPL/AGPL) were studied for UX ideas only; no code was copied.
-- **Author:** Daniel Yataco · [GitHub @danielyatacoblas](https://github.com/danielyatacoblas) <!-- TODO: LinkedIn -->
+- **Author:** [danielyatacoblas](https://github.com/danielyatacoblas)
 
 ---
 
@@ -461,6 +502,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. In short:
 
 - **Problema:** las apps de presupuesto piden tus credenciales bancarias o subir tus datos, y mucho del gasto diario en efectivo nunca llega al banco.
 - **Para quién:** personas que cuidan su privacidad, freelancers que pagan de su bolsillo, hogares con mucho gasto en efectivo, y equipos fintech, cooperativas o contadores que buscan un módulo offline-first.
-- **Calidad:** 159 pruebas automáticas, CI en cada push y 4/4 pruebas de integración en emulador, incluida una huella real.
+- **Temas:** claro, oscuro o según el sistema (desde 0.2.0), con contraste AA verificado.
+- **Calidad:** 185 pruebas automáticas, CI en cada push y 4/4 pruebas de integración en emulador, incluida una huella real.
 - **Probarlo:** descarga [`cofre-arm64-v8a.apk`](https://github.com/danielyatacoblas/cofre/releases/latest/download/cofre-arm64-v8a.apk) de la última versión (Android 9+ con huella o rostro registrados). Play Protect puede advertir que la app es desconocida.
 - **Pendiente:** métricas en teléfono real, build de iOS (requiere Mac) y publicación en Google Play.

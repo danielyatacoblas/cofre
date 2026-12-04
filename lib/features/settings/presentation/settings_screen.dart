@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/platform/secure_screen.dart';
 import '../../ledger/data/seed.dart';
 import '../../vault/presentation/vault_controller.dart';
+import 'appearance_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -82,6 +83,8 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: const Text('Comercios y montos ficticios'),
             onTap: () => _loadDemo(context, ref),
           ),
+          const _Header('Apariencia'),
+          const _ThemeModeSelector(),
         ],
       ),
     );
@@ -101,6 +104,42 @@ class _Header extends StatelessWidget {
           ?.copyWith(color: Theme.of(context).colorScheme.primary),
     ),
   );
+}
+
+/// System, light or dark. Saved outside the vault so it applies on the
+/// lock screen too.
+class _ThemeModeSelector extends ConsumerWidget {
+  const _ThemeModeSelector();
+
+  static const _options = [
+    (ThemeMode.system, 'Sistema', Icons.brightness_auto_outlined),
+    (ThemeMode.light, 'Claro', Icons.light_mode_outlined),
+    (ThemeMode.dark, 'Oscuro', Icons.dark_mode_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      child: SegmentedButton<ThemeMode>(
+        key: const Key('settings-theme'),
+        showSelectedIcon: false,
+        expandedInsets: EdgeInsets.zero,
+        segments: [
+          for (final (value, label, icon) in _options)
+            ButtonSegment(
+              value: value,
+              icon: Icon(icon, size: 18),
+              label: Text(label, key: Key('theme-${value.name}')),
+            ),
+        ],
+        selected: {mode},
+        onSelectionChanged: (s) =>
+            ref.read(themeModeProvider.notifier).set(s.single),
+      ),
+    );
+  }
 }
 
 final secureScreenProvider = Provider<SecureScreen>(

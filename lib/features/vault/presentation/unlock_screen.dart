@@ -56,10 +56,10 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
                     children: [
                       Text('Cofre', style: text.titleLarge),
                       const Spacer(),
-                      const Icon(
+                      Icon(
                         Icons.verified_user_outlined,
                         size: 18,
-                        color: CofreColors.mint,
+                        color: context.palette.positive,
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -86,7 +86,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
                   Text(
                     'Confirma que eres tú para abrir tu bóveda.',
                     style: text.bodyMedium?.copyWith(
-                      color: CofreColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -97,7 +97,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
                       key: const Key('unlock-message'),
                       textAlign: TextAlign.center,
                       style: text.bodySmall?.copyWith(
-                        color: CofreColors.negative,
+                        color: context.palette.negative,
                       ),
                     ),
                   ],
@@ -171,10 +171,10 @@ class _FingerprintButtonState extends State<_FingerprintButton>
           height: 96,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: CofreColors.surface,
+            color: context.palette.surface,
             boxShadow: [
               BoxShadow(
-                color: CofreColors.lime.withValues(
+                color: context.palette.accentInk.withValues(
                   alpha: 0.25 * (1 - _pulse.value),
                 ),
                 blurRadius: 4,
@@ -184,10 +184,10 @@ class _FingerprintButtonState extends State<_FingerprintButton>
           ),
           child: child,
         ),
-        child: const Icon(
+        child: Icon(
           Icons.fingerprint_rounded,
           size: 48,
-          color: CofreColors.lime,
+          color: context.palette.accentInk,
         ),
       ),
     ),

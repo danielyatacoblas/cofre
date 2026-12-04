@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'app/demo.dart';
+import 'core/preferences/preferences_store.dart';
 import 'features/ledger/data/seed.dart';
 import 'features/settings/data/metrics_repository.dart';
+import 'features/settings/presentation/appearance_providers.dart';
 import 'features/settings/domain/diagnostics.dart';
 import 'features/vault/presentation/vault_controller.dart';
 
@@ -15,10 +17,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('es');
   final demo = kDemoMode ? await prepareDemo() : const <Override>[];
+  // Read before runApp so the lock screen already uses the chosen theme.
+  final prefsStore = await FilePreferencesStore.open();
+  final prefs = await prefsStore.load();
   runApp(
     ProviderScope(
       overrides: [
         ...demo,
+        preferencesStoreProvider.overrideWithValue(prefsStore),
+        initialPreferencesProvider.overrideWithValue(prefs),
         onVaultOpenedProvider.overrideWithValue((db, unlockMs) async {
           await seedDefaults(db);
           if (kDemoMode) await seedDemoOnce(db);

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/design/tokens.dart';
 import '../../../core/platform/biometric_gate.dart';
 import '../../../core/platform/nfc_tag_service.dart';
 import '../../nfc/presentation/nfc_providers.dart';
@@ -83,7 +84,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
         ListTile(
           leading: Icon(
             icon,
-            color: ok ? theme.colorScheme.primary : Colors.orange.shade800,
+            color: ok ? theme.colorScheme.primary : context.palette.warning,
           ),
           title: Text(title),
           subtitle: Text(value),

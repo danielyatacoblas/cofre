@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-TextTheme _textTheme() {
+TextTheme _textTheme(CofrePalette p) {
   TextStyle s(double size, FontWeight w, {double? height, double? ls}) =>
       TextStyle(
         fontFamily: CofreFonts.family,
@@ -12,7 +12,7 @@ TextTheme _textTheme() {
         fontWeight: w,
         height: height,
         letterSpacing: ls,
-        color: CofreColors.textPrimary,
+        color: p.textPrimary,
       );
   return TextTheme(
     displayLarge: s(56, FontWeight.w700, height: 1.05, ls: -1.5),
@@ -30,71 +30,78 @@ TextTheme _textTheme() {
       12,
       FontWeight.w400,
       height: 1.4,
-    ).copyWith(color: CofreColors.textSecondary),
+    ).copyWith(color: p.textSecondary),
     labelLarge: s(14, FontWeight.w600, ls: 0.2),
     labelMedium: s(
       12,
       FontWeight.w500,
       ls: 0.3,
-    ).copyWith(color: CofreColors.textSecondary),
+    ).copyWith(color: p.textSecondary),
     labelSmall: s(
       11,
       FontWeight.w500,
       ls: 0.4,
-    ).copyWith(color: CofreColors.textSecondary),
+    ).copyWith(color: p.textSecondary),
   );
 }
 
-/// The single Cofre theme. The product is dark-only by design; [brightness]
-/// is kept so existing callers and golden tests can still pass it.
+/// Cofre theme for [brightness], built from [CofrePalette]. Brand fills
+/// (lime buttons, indigo card, pastels) are shared by both themes.
 ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
-  const scheme = ColorScheme(
-    brightness: Brightness.dark,
-    primary: CofreColors.lime,
-    onPrimary: CofreColors.onLime,
+  final p = CofrePalette.of(brightness);
+  final dark = brightness == Brightness.dark;
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: p.accentInk,
+    onPrimary: p.onAccentInk,
     primaryContainer: CofreColors.indigo,
-    onPrimaryContainer: CofreColors.textPrimary,
+    onPrimaryContainer: CofreColors.onGradient,
     secondary: CofreColors.lavender,
     onSecondary: CofreColors.onPastel,
     tertiary: CofreColors.mint,
     onTertiary: CofreColors.onPastel,
-    error: CofreColors.negative,
-    onError: CofreColors.onPastel,
-    surface: CofreColors.background,
-    onSurface: CofreColors.textPrimary,
-    onSurfaceVariant: CofreColors.textSecondary,
-    surfaceContainerLowest: CofreColors.background,
-    surfaceContainerLow: CofreColors.surface,
-    surfaceContainer: CofreColors.surface,
-    surfaceContainerHigh: CofreColors.surfaceHigh,
-    surfaceContainerHighest: CofreColors.surfaceHigh,
-    outline: CofreColors.textMuted,
-    outlineVariant: CofreColors.outline,
+    error: p.negative,
+    onError: dark ? CofreColors.onPastel : p.surface,
+    surface: p.background,
+    onSurface: p.textPrimary,
+    onSurfaceVariant: p.textSecondary,
+    surfaceContainerLowest: p.background,
+    surfaceContainerLow: p.surface,
+    surfaceContainer: p.surface,
+    surfaceContainerHigh: p.surfaceHigh,
+    surfaceContainerHighest: p.surfaceHigh,
+    outline: p.textMuted,
+    outlineVariant: p.outline,
   );
-  final text = _textTheme();
+  final text = _textTheme(p);
   final pill = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(CofreRadius.pill),
   );
   const pillPadding = EdgeInsets.symmetric(horizontal: 24, vertical: 16);
+  // Light theme floats dialogs and menus on white; snackbars invert.
+  final raised = dark ? p.surfaceHigh : p.surface;
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: CofreColors.background,
+    scaffoldBackgroundColor: p.background,
     textTheme: text,
     fontFamily: CofreFonts.family,
     fontFamilyFallback: CofreFonts.fallback,
     splashFactory: InkSparkle.splashFactory,
+    extensions: [p],
     appBarTheme: AppBarTheme(
-      backgroundColor: CofreColors.background,
+      backgroundColor: p.background,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
       titleTextStyle: text.titleLarge,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
+      systemOverlayStyle: dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
     ),
     cardTheme: CardThemeData(
-      color: CofreColors.surface,
+      color: p.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: CofreRadius.card),
@@ -103,7 +110,7 @@ ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
       style: FilledButton.styleFrom(
         backgroundColor: CofreColors.lime,
         foregroundColor: CofreColors.onLime,
-        disabledBackgroundColor: CofreColors.surfaceHigh,
+        disabledBackgroundColor: p.surfaceHigh,
         shape: pill,
         padding: pillPadding,
         textStyle: text.labelLarge,
@@ -111,8 +118,8 @@ ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: CofreColors.textPrimary,
-        side: const BorderSide(color: CofreColors.outline),
+        foregroundColor: p.textPrimary,
+        side: BorderSide(color: p.outline),
         shape: pill,
         padding: pillPadding,
         textStyle: text.labelLarge,
@@ -120,7 +127,7 @@ ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: CofreColors.lime,
+        foregroundColor: p.accentInk,
         shape: pill,
         textStyle: text.labelLarge,
       ),
@@ -135,9 +142,9 @@ ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: CofreColors.surface,
-      labelStyle: text.bodyMedium?.copyWith(color: CofreColors.textSecondary),
-      floatingLabelStyle: text.bodySmall?.copyWith(color: CofreColors.lime),
+      fillColor: p.surface,
+      labelStyle: text.bodyMedium?.copyWith(color: p.textSecondary),
+      floatingLabelStyle: text.bodySmall?.copyWith(color: p.accentInk),
       helperStyle: text.bodySmall,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       border: OutlineInputBorder(
@@ -146,19 +153,19 @@ ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: CofreRadius.tile,
-        borderSide: const BorderSide(color: CofreColors.outline),
+        borderSide: BorderSide(color: p.outline),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: CofreRadius.tile,
-        borderSide: const BorderSide(color: CofreColors.lime, width: 1.5),
+        borderSide: BorderSide(color: p.accentInk, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: CofreRadius.tile,
-        borderSide: const BorderSide(color: CofreColors.negative),
+        borderSide: BorderSide(color: p.negative),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: CofreColors.surface,
+      backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
       indicatorColor: CofreColors.lime,
       height: 72,
@@ -167,7 +174,7 @@ ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
         (s) => IconThemeData(
           color: s.contains(WidgetState.selected)
               ? CofreColors.onLime
-              : CofreColors.textSecondary,
+              : p.textSecondary,
         ),
       ),
     ),
@@ -175,31 +182,33 @@ ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
       style: SegmentedButton.styleFrom(
         selectedBackgroundColor: CofreColors.lime,
         selectedForegroundColor: CofreColors.onLime,
-        foregroundColor: CofreColors.textSecondary,
-        side: const BorderSide(color: CofreColors.outline),
+        foregroundColor: p.textSecondary,
+        side: BorderSide(color: p.outline),
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: CofreColors.surface,
-      side: const BorderSide(color: CofreColors.outline),
+      backgroundColor: p.surface,
+      side: BorderSide(color: p.outline),
       shape: const StadiumBorder(),
-      labelStyle: text.labelMedium?.copyWith(color: CofreColors.textPrimary),
+      labelStyle: text.labelMedium?.copyWith(color: p.textPrimary),
     ),
     listTileTheme: ListTileThemeData(
-      iconColor: CofreColors.textSecondary,
+      iconColor: p.textSecondary,
       titleTextStyle: text.titleSmall,
       subtitleTextStyle: text.bodySmall,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: CofreColors.surfaceHigh,
+      backgroundColor: raised,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: CofreRadius.card),
       titleTextStyle: text.titleLarge,
       contentTextStyle: text.bodyMedium,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: CofreColors.surfaceHigh,
-      contentTextStyle: text.bodyMedium,
+      backgroundColor: dark ? p.surfaceHigh : p.textPrimary,
+      contentTextStyle: text.bodyMedium?.copyWith(
+        color: dark ? p.textPrimary : p.surface,
+      ),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: CofreRadius.tile),
     ),
@@ -207,33 +216,28 @@ ThemeData buildCofreTheme([Brightness brightness = Brightness.dark]) {
       thumbColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected)
             ? CofreColors.onLime
-            : CofreColors.textSecondary,
+            : p.textSecondary,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? CofreColors.lime
-            : CofreColors.surfaceHigh,
+        (s) =>
+            s.contains(WidgetState.selected) ? CofreColors.lime : p.surfaceHigh,
       ),
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? CofreColors.lime
-            : Colors.transparent,
+        (s) =>
+            s.contains(WidgetState.selected) ? p.accentInk : Colors.transparent,
       ),
-      checkColor: const WidgetStatePropertyAll(CofreColors.onLime),
+      checkColor: WidgetStatePropertyAll(p.onAccentInk),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: CofreColors.lime,
-      linearTrackColor: CofreColors.surfaceHigh,
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: p.accentInk,
+      linearTrackColor: p.surfaceHigh,
     ),
-    dividerTheme: const DividerThemeData(
-      color: CofreColors.outline,
-      thickness: 1,
-    ),
+    dividerTheme: DividerThemeData(color: p.outline, thickness: 1),
     popupMenuTheme: PopupMenuThemeData(
-      color: CofreColors.surfaceHigh,
+      color: raised,
       shape: RoundedRectangleBorder(borderRadius: CofreRadius.tile),
       textStyle: text.bodyMedium,
     ),

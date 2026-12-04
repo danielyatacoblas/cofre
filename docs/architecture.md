@@ -7,7 +7,7 @@ app has no network access, no account and no server.
 This document describes how the code is organised and why. Design decisions
 are recorded as ADRs in [`docs/adr/`](adr/README.md).
 
-- Author: Daniel Yataco
+- Author: [danielyatacoblas](https://github.com/danielyatacoblas)
 - Last reviewed: 2026-12-04
 - Stack versions: see README section "7. Architecture & tech"
 
