@@ -24,7 +24,7 @@
 
 > Portfolio project by [Daniel Yataco](https://github.com/danielyatacoblas). Every number in the screenshots and video is fictional.
 
-**Contents:** [Problem](#2-the-problem) · [Purpose](#3-purpose--objective) · [Solution](#4-the-solution) · [Who it's for](#5-who-its-for) · [Value](#6-why-it-matters--value-proposition) · [Architecture](#7-architecture--tech) · [Quality](#8-quality) · [Try it](#9-try-it) · [Stores](#10-road-to-google-play--app-store) · [Roadmap](#11-roadmap) · [License](#12-license-credits--author) · [Español](#resumen-en-español)
+**Contents:** [Problem](#2-the-problem) · [Purpose](#3-purpose--objective) · [Solution](#4-the-solution) · [Who it's for](#5-who-its-for) · [Value](#6-why-it-matters--value-proposition) · [Architecture](#7-architecture--tech) · [Quality](#8-quality) · [Try it](#9-try-it) · [Stores](#10-road-to-google-play--app-store) · [Roadmap](#11-roadmap) · [Gitflow](#branching-strategy-gitflow) · [License](#12-license-credits--author) · [Español](#resumen-en-español)
 
 ---
 
@@ -263,10 +263,101 @@ Every fact below was read on the official page linked, on **2026-12-04**. Anythi
 - [ ] Home-screen widget and a privacy mode when the phone is flipped
 - [ ] Optional end-to-end encrypted sync between the user's own devices
 
+### Branching strategy (Gitflow)
+
+| Branch | Purpose | Merges into |
+|---|---|---|
+| `main` | Released code; every release is tagged. Protected: pull request and green CI required. | - |
+| `staging` | Release candidate, checked on an emulator against a QA checklist. Protected like `main`. | `main` |
+| `develop` | Integration of finished work for the next release. | `staging` |
+| `feature/*` | One feature, e.g. `feature/receipt-ocr`. | `develop` |
+| `test/*`, `chore/*`, `docs/*` | Tests, tooling and CI, documentation. | `develop` |
+| `hotfix/*` | Urgent fix to released code; starts from `main`. | `main`, then `staging` and `develop` |
+
+**Flow:** `feature/*` → pull request into `develop` → pull request `develop → staging` (QA on the emulator) → pull request `staging → main` → version tag on `main`. Every step is a GitHub pull request merged with a merge commit, and CI runs on all of them.
+
+**Hotfix policy:** a `hotfix/*` branch starts from `main`, enters `main` through a pull request, and is merged back into `staging` and `develop` so the fix is never lost in the next release.
+
+Real history of v0.1.0:
+
+```mermaid
+gitGraph
+   commit id: "Scaffold Flutter project"
+   branch staging
+   checkout main
+   branch develop
+   branch feature/design-system
+   commit id: "Design system, Sora font"
+   checkout develop
+   merge feature/design-system
+   branch feature/encrypted-vault
+   commit id: "Encrypted database, recovery phrase"
+   checkout develop
+   merge feature/encrypted-vault
+   branch feature/biometric-unlock
+   commit id: "Biometric unlock"
+   checkout develop
+   merge feature/biometric-unlock
+   branch feature/ledger
+   commit id: "Accounts and transactions"
+   checkout develop
+   merge feature/ledger
+   branch feature/analytics
+   commit id: "Home insights and budgets"
+   checkout develop
+   merge feature/analytics
+   branch feature/receipt-ocr
+   commit id: "On-device receipt OCR"
+   checkout develop
+   merge feature/receipt-ocr
+   branch feature/nfc-quick-add
+   commit id: "NFC tags"
+   checkout develop
+   merge feature/nfc-quick-add
+   branch feature/backup-diagnostics
+   commit id: "Backups and diagnostics"
+   checkout develop
+   merge feature/backup-diagnostics
+   branch feature/app-shell
+   commit id: "Router and deep links"
+   checkout develop
+   merge feature/app-shell
+   branch feature/onboarding-demo-mode
+   commit id: "Onboarding and demo mode"
+   checkout develop
+   merge feature/onboarding-demo-mode
+   branch test/integration
+   commit id: "Device integration tests"
+   checkout develop
+   merge test/integration
+   branch chore/ci
+   commit id: "GitHub Actions CI"
+   checkout develop
+   merge chore/ci
+   branch docs/readme
+   commit id: "README, media, gitflow"
+   checkout develop
+   merge docs/readme
+   branch docs/contributing
+   commit id: "CONTRIBUTING, templates"
+   checkout develop
+   merge docs/contributing
+   branch chore/release-0.1.0
+   commit id: "Changelog 0.1.0"
+   checkout develop
+   merge chore/release-0.1.0
+   checkout staging
+   merge develop id: "QA on emulator"
+   checkout main
+   merge staging
+```
+
 ### How to contribute
 
-1. Open an issue describing the bug or idea before a large pull request.
-2. Fork, create a `feature/<name>` branch from `develop`, and open the pull request against `develop`.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. In short:
+
+1. Open an issue (bug or feature template) before a large pull request.
+2. Branch from `develop` (`feature/<name>`), use Conventional Commits, and open the pull request against `develop` with the template.
 3. Run `flutter analyze` and `flutter test` before pushing; CI runs both.
 4. Never add a dependency that needs network access, reads bank cards or is GPL/AGPL.
 
