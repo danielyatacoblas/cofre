@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../format/money.dart';
+import 'illustrations.dart';
 import 'tokens.dart';
 
 // ------------------------------------------------------------------- money
@@ -418,6 +419,99 @@ class Dot extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
   );
+}
+
+// ------------------------------------------------------------ empty states
+
+/// A button shown by [EmptyState].
+class EmptyStateAction {
+  const EmptyStateAction(this.label, this.onPressed, {this.key, this.icon});
+  final String label;
+  final VoidCallback onPressed;
+  final Key? key;
+  final IconData? icon;
+}
+
+/// Illustrated empty or error state: art, title, one line of explanation
+/// and up to two actions (the first one is the main one).
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.art,
+    required this.title,
+    required this.message,
+    this.action,
+    this.secondaryAction,
+    this.artSize = 148,
+  });
+
+  final CofreArt art;
+  final String title;
+  final String message;
+  final EmptyStateAction? action;
+  final EmptyStateAction? secondaryAction;
+  final double artSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    Widget button(EmptyStateAction a, {required bool primary}) {
+      final label = Text(a.label, textAlign: TextAlign.center);
+      if (primary) {
+        return a.icon == null
+            ? FilledButton(key: a.key, onPressed: a.onPressed, child: label)
+            : FilledButton.icon(
+                key: a.key,
+                onPressed: a.onPressed,
+                icon: Icon(a.icon),
+                label: label,
+              );
+      }
+      return TextButton(key: a.key, onPressed: a.onPressed, child: label);
+    }
+
+    const padding = EdgeInsets.symmetric(
+      horizontal: CofreSpace.lg,
+      vertical: CofreSpace.md,
+    );
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CofreIllustration(art, size: artSize),
+        const SizedBox(height: CofreSpace.sm),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: text.titleMedium?.copyWith(color: context.palette.textPrimary),
+        ),
+        const SizedBox(height: CofreSpace.xxs),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: text.bodyMedium?.copyWith(
+            color: context.palette.textSecondary,
+          ),
+        ),
+        if (action != null) ...[
+          const SizedBox(height: CofreSpace.md),
+          button(action!, primary: true),
+        ],
+        if (secondaryAction != null) ...[
+          const SizedBox(height: CofreSpace.xxs),
+          button(secondaryAction!, primary: false),
+        ],
+      ],
+    );
+    // Inside a list it just takes its height; filling a screen it centres
+    // and scrolls when large text does not fit.
+    return LayoutBuilder(
+      builder: (context, box) => box.hasBoundedHeight
+          ? Center(
+              child: SingleChildScrollView(padding: padding, child: content),
+            )
+          : Padding(padding: padding, child: content),
+    );
+  }
 }
 
 // ------------------------------------------------------------------ charts

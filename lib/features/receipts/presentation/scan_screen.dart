@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../settings/presentation/appearance_providers.dart';
 
+import '../../../core/design/design.dart';
 import '../../../core/platform/receipt_capture.dart';
 import '../domain/receipt_service.dart';
 import 'receipt_providers.dart';
@@ -19,8 +20,10 @@ class ScanScreen extends ConsumerStatefulWidget {
 class _ScanScreenState extends ConsumerState<ScanScreen> {
   bool _busy = false;
   String? _error;
+  CaptureSource? _lastSource;
 
   Future<void> _scan(CaptureSource source) async {
+    _lastSource = source;
     setState(() {
       _busy = true;
       _error = null;
@@ -33,6 +36,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       }
       final scan = await ref.read(receiptServiceProvider).process(photo);
       if (!mounted) return;
+      if (scan.ocrText.trim().isEmpty) {
+        _fail('No encontramos texto en la foto.');
+        return;
+      }
       setState(() => _busy = false);
       await context.push('/scan/review', extra: scan);
     } on UnreadableImageException {
@@ -47,7 +54,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     ref.read(hapticsProvider).error();
     setState(() {
       _busy = false;
-      _error = '$message Puedes registrar el gasto a mano.';
+      _error = message;
     });
   }
 
@@ -85,6 +92,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       );
     }
 
+    final error = _error;
+    if (error != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Escanear recibo')),
+        body: EmptyState(
+          key: const Key('scan-error'),
+          art: CofreArt.brokenReceipt,
+          title: 'No pudimos leer el recibo',
+          message: error,
+          action: EmptyStateAction(
+            'Registrar a mano',
+            () => context.pushReplacement('/tx/new'),
+            key: const Key('scan-manual'),
+            icon: Icons.edit_outlined,
+          ),
+          secondaryAction: EmptyStateAction(
+            'Intentar de nuevo',
+            () => _scan(_lastSource!),
+            key: const Key('scan-retry'),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Escanear recibo')),
       body: ListView(
@@ -116,14 +147,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 ],
               ),
             ),
-          if (_error != null) ...[
-            Text(
-              _error!,
-              key: const Key('scan-error'),
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-            const SizedBox(height: 8),
-          ],
           TextButton.icon(
             key: const Key('scan-manual'),
             onPressed: () => context.pushReplacement('/tx/new'),
