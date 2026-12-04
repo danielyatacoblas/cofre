@@ -1,6 +1,6 @@
 # LinkedIn post: Cofre v0.1.0
 
-Daniel publishes this post by hand. Attach `docs/demo.mp4` (or `docs/showcase.png`) and put the links in the first comment if LinkedIn reduces reach for posts with links.
+Daniel publishes this post by hand. Attach `docs/media/demo.mp4` (or `docs/showcase.png`) and put the links in the first comment if LinkedIn reduces reach for posts with links.
 
 ## Español
 
@@ -8,7 +8,7 @@ Daniel publishes this post by hand. Attach `docs/demo.mp4` (or `docs/showcase.pn
 
 Publiqué **Cofre**, una libreta de gastos para Android que nunca sale de tu teléfono:
 
-🔒 Base de datos cifrada completa; la llave vive en el Keystore y solo la libera tu huella, tu rostro o tu PIN.
+🔒 Base de datos cifrada completa; la llave vive en el Keystore y solo la libera tu huella o tu rostro.
 🧾 Escaneas un recibo y el gasto se llena solo. El OCR corre en el equipo; la foto no va a ninguna nube.
 📲 Una etiqueta NFC propia registra tu café de cada día con un toque.
 🚫 Sin cuenta, sin banco conectado y sin permiso de Internet.
@@ -29,7 +29,7 @@ What if your expense app knew nothing about you?
 
 I just released **Cofre**, an Android expense notebook that never leaves your phone:
 
-🔒 The whole database is encrypted; the key lives in the Keystore and only your fingerprint, face or PIN releases it.
+🔒 The whole database is encrypted; the key lives in the Keystore and only your fingerprint or face releases it.
 🧾 Snap a receipt and the expense fills itself in. OCR runs on the device; the photo never goes to a cloud.
 📲 Your own NFC tag logs your daily coffee with one tap.
 🚫 No account, no bank connection and no internet permission.
