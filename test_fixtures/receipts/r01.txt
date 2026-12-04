@@ -1,0 +1,16 @@
+CAFETERIA LA ESQUINA
+R.U.C. 20000000001
+AV. LOS PINOS 123 - MIRAFLORES
+BOLETA DE VENTA ELECTRONICA
+B001-000123
+FECHA: 28/11/2026 HORA: 08:45
+--------------------------------
+1 CAFE AMERICANO        6.50
+1 SANDWICH MIXTO        6.00
+--------------------------------
+OP. GRAVADA            10.59
+IGV 18%                 1.91
+TOTAL S/               12.50
+EFECTIVO               20.00
+VUELTO                  7.50
+GRACIAS POR SU COMPRA
