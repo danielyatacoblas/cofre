@@ -251,6 +251,7 @@ class _TxFormScreenState extends ConsumerState<TxFormScreen> {
                   const SizedBox(height: 16),
                   DropdownButtonFormField<int>(
                     key: const Key('tx-category'),
+                    isExpanded: true,
                     initialValue: categories.any((c) => c.id == _categoryId)
                         ? _categoryId
                         : null,
@@ -263,7 +264,12 @@ class _TxFormScreenState extends ConsumerState<TxFormScreen> {
                             children: [
                               Icon(iconFor(c), color: colorFor(c), size: 20),
                               const SizedBox(width: 8),
-                              Text(c.name),
+                              Flexible(
+                                child: Text(
+                                  c.name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -274,13 +280,17 @@ class _TxFormScreenState extends ConsumerState<TxFormScreen> {
                   const SizedBox(height: 16),
                   DropdownButtonFormField<int>(
                     key: const Key('tx-account'),
+                    isExpanded: true,
                     initialValue: accounts.any((a) => a.id == _accountId)
                         ? _accountId
                         : null,
                     decoration: const InputDecoration(labelText: 'Cuenta'),
                     items: [
                       for (final a in accounts)
-                        DropdownMenuItem(value: a.id, child: Text(a.name)),
+                        DropdownMenuItem(
+                          value: a.id,
+                          child: Text(a.name, overflow: TextOverflow.ellipsis),
+                        ),
                     ],
                     onChanged: (v) => setState(() => _accountId = v),
                     validator: (v) => v == null ? 'Elige una cuenta' : null,

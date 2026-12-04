@@ -148,13 +148,16 @@ class NfcScreen extends ConsumerWidget {
                             subtitle: Text(
                               '${formatMoney(t.amountCents)}'
                               '${t.lastUsed == null ? '' : ' · último ${formatDay(t.lastUsed!)}'}',
+                              semanticsLabel:
+                                  '${spokenMoney(t.amountCents)}'
+                                  '${t.lastUsed == null ? '' : ', último ${formatDay(t.lastUsed!)}'}',
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
                                   key: Key('nfc-quick-${t.id}'),
-                                  tooltip: 'Registrar ahora',
+                                  tooltip: 'Registrar ${t.name} ahora',
                                   icon: const Icon(Icons.bolt),
                                   onPressed: () async {
                                     final result = await ref
@@ -172,6 +175,7 @@ class NfcScreen extends ConsumerWidget {
                                 ),
                                 PopupMenuButton<String>(
                                   key: Key('nfc-menu-${t.id}'),
+                                  tooltip: 'Más opciones de ${t.name}',
                                   onSelected: (v) => v == 'write'
                                       ? _write(context, ref, t)
                                       : _revoke(context, ref, t),

@@ -7,24 +7,28 @@ import 'tokens.dart';
 /// Original vector illustrations drawn in code (no third-party images).
 enum CofreArt { vault, receipt, tag }
 
+/// Decorative by default: hidden from screen readers unless
+/// [semanticLabel] is given.
 class CofreIllustration extends StatelessWidget {
-  const CofreIllustration(this.art, {super.key, this.size = 260});
+  const CofreIllustration(
+    this.art, {
+    super.key,
+    this.size = 260,
+    this.semanticLabel,
+  });
   final CofreArt art;
   final double size;
+  final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    image: true,
-    label: switch (art) {
-      CofreArt.vault => 'Ilustración de una bóveda con candado',
-      CofreArt.receipt => 'Ilustración de un recibo escaneado',
-      CofreArt.tag => 'Ilustración de una etiqueta NFC',
-    },
-    child: CustomPaint(
+  Widget build(BuildContext context) {
+    final paint = CustomPaint(
       size: Size.square(size),
       painter: _ArtPainter(art, context.palette),
-    ),
-  );
+    );
+    if (semanticLabel == null) return ExcludeSemantics(child: paint);
+    return Semantics(image: true, label: semanticLabel, child: paint);
+  }
 }
 
 class _ArtPainter extends CustomPainter {

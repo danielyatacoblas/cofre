@@ -15,6 +15,25 @@ String formatMoney(int cents, {String currency = 'PEN', bool signed = false}) {
   return '$sign${currencySymbol(currency)} $abs';
 }
 
+/// Natural Spanish reading for screen readers: 323366 → "3233 soles con
+/// 66 céntimos". Digits stay grouped so TalkBack reads a whole number.
+String spokenMoney(int cents, {String currency = 'PEN', bool signed = false}) {
+  final abs = cents.abs();
+  final whole = abs ~/ 100;
+  final frac = abs % 100;
+  final (one, many, sub) = switch (currency) {
+    'PEN' => ('sol', 'soles', 'céntimos'),
+    'USD' => ('dólar', 'dólares', 'centavos'),
+    'EUR' => ('euro', 'euros', 'céntimos'),
+    _ => (currency, currency, 'céntimos'),
+  };
+  final sign = cents < 0 ? 'menos ' : (signed && cents > 0 ? 'más ' : '');
+  final unit = whole == 1 ? one : many;
+  final base = '$sign$whole $unit';
+  if (frac == 0) return base;
+  return '$base con $frac ${frac == 1 ? sub.substring(0, sub.length - 1) : sub}';
+}
+
 /// Parses user input such as "12", "12.5", "12,50" or "1,234.50" into cents.
 /// Returns null for empty, invalid or non-positive amounts.
 int? parseMoneyInput(String input) {

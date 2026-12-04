@@ -85,7 +85,13 @@ class _Overview extends StatelessWidget {
                   children: [
                     Dot(colorFor(b.category)),
                     const SizedBox(width: 6),
-                    Text(b.category.name, style: text.labelMedium),
+                    Flexible(
+                      child: Text(
+                        b.category.name,
+                        style: text.labelMedium,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
             ],
@@ -152,6 +158,10 @@ class _BudgetTile extends ConsumerWidget {
                       ? formatMoney(progress.spentCents)
                       : '${formatMoney(progress.spentCents)} / '
                             '${formatMoney(limit)}',
+                  semanticsLabel: limit == null
+                      ? 'Gastado ${spokenMoney(progress.spentCents)}'
+                      : 'Gastado ${spokenMoney(progress.spentCents)} de '
+                            '${spokenMoney(limit)}',
                   style: text.labelMedium,
                   textAlign: TextAlign.end,
                   maxLines: 2,
@@ -172,6 +182,9 @@ class _BudgetTile extends ConsumerWidget {
               progress.status == BudgetStatus.over
                   ? 'Excedido por ${formatMoney(-progress.remainingCents!)}'
                   : 'Quedan ${formatMoney(progress.remainingCents!)}',
+              semanticsLabel: progress.status == BudgetStatus.over
+                  ? 'Excedido por ${spokenMoney(-progress.remainingCents!)}'
+                  : 'Quedan ${spokenMoney(progress.remainingCents!)}',
               style: text.bodySmall?.copyWith(
                 color: progress.status == BudgetStatus.ok
                     ? context.palette.textSecondary
