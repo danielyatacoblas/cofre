@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../settings/presentation/appearance_providers.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/design/design.dart';
 import '../../../core/format/money.dart';
 import '../../../core/platform/nfc_tag_service.dart';
 import '../../ledger/presentation/widgets.dart';
@@ -131,13 +132,20 @@ class NfcScreen extends ConsumerWidget {
           AsyncBody(
             value: templates,
             data: (list) => list.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     child: EmptyState(
-                      icon: Icons.nfc,
-                      text:
+                      key: const Key('nfc-empty'),
+                      art: CofreArt.tag,
+                      title: 'Aún no tienes etiquetas',
+                      message:
                           'Crea una plantilla, por ejemplo «Café», y '
                           'grábala en una etiqueta.',
+                      action: EmptyStateAction(
+                        'Crear etiqueta',
+                        () => context.push('/nfc/new'),
+                        key: const Key('nfc-empty-create'),
+                      ),
                     ),
                   )
                 : Column(

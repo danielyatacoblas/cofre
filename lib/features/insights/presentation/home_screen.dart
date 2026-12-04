@@ -222,10 +222,18 @@ class _CategoryRings extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     if (summary.byCategory.isEmpty) {
-      return const SurfaceCard(
+      return SurfaceCard(
         child: EmptyState(
-          icon: Icons.donut_large_rounded,
-          text: 'Sin gastos este mes.',
+          key: const Key('home-empty-analytics'),
+          art: CofreArt.ledger,
+          artSize: 112,
+          title: 'Sin gastos este mes',
+          message: 'Aquí verás en qué se va tu dinero.',
+          action: EmptyStateAction(
+            'Agregar gasto',
+            () => context.push('/tx/new'),
+            key: const Key('home-empty-add'),
+          ),
         ),
       );
     }

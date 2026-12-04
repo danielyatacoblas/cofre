@@ -34,7 +34,7 @@ void main() {
   testWidgets('Home empty month shows the empty state', (tester) async {
     final db = await openTestDb(tester, demo: false);
     await pumpScreen(tester, db, const HomeScreen(animateChart: false));
-    expect(find.text('Sin gastos este mes.'), findsOneWidget);
+    expect(find.byKey(const Key('home-empty-analytics')), findsOneWidget);
     expect(find.text('S/ 0.00'), findsWidgets);
   });
 
@@ -152,13 +152,18 @@ void main() {
   testWidgets('Budgets: set a limit from the dialog', (tester) async {
     final db = await openTestDb(tester, demo: false);
     await pumpScreen(tester, db, const BudgetsScreen());
-    expect(find.textContaining('Sin límite'), findsWidgets);
 
     final cats = await tester.runAsync(
       () => LedgerRepository(db).categories(kind: CategoryKind.expense),
     );
     final hogar = cats!.firstWhere((c) => c.name == 'Hogar');
-    await tester.tap(find.byKey(Key('budget-${hogar.id}')));
+    // The empty states come first; the tiles are further down.
+    final tile = find.byKey(Key('budget-${hogar.id}'));
+    await tester.scrollUntilVisible(tile, 200);
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sin límite'), findsWidgets);
+    await tester.tap(tile);
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('budget-input')), '300');
     await tester.tap(find.byKey(const Key('budget-save')));
@@ -167,6 +172,8 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
     await tester.pumpAndSettle();
+    // The "no budgets" card is gone, so the list got shorter: scroll back.
+    await tester.scrollUntilVisible(find.text('Quedan S/ 300.00'), -200);
     expect(find.text('Quedan S/ 300.00'), findsOneWidget);
   });
 }

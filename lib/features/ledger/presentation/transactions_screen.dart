@@ -21,6 +21,37 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   int? _accountId;
   int? _categoryId;
 
+  Widget _empty(BuildContext context) {
+    if (_accountId != null || _categoryId != null) {
+      return EmptyState(
+        key: const Key('tx-empty-filtered'),
+        art: CofreArt.receipt,
+        title: 'Sin resultados',
+        message: 'Ningún movimiento coincide con estos filtros.',
+        action: EmptyStateAction(
+          'Quitar filtros',
+          () => setState(() {
+            _accountId = null;
+            _categoryId = null;
+          }),
+          key: const Key('tx-clear-filters'),
+        ),
+      );
+    }
+    return EmptyState(
+      key: const Key('tx-empty-month'),
+      art: CofreArt.ledger,
+      title: 'Aún no hay movimientos',
+      message: 'Este mes está en blanco. Registra tu primer gasto.',
+      action: EmptyStateAction(
+        'Agregar gasto',
+        () => context.push('/tx/new'),
+        key: const Key('tx-empty-add'),
+        icon: Icons.add_rounded,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final month = ref.watch(selectedMonthProvider);
@@ -66,12 +97,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           Expanded(
             child: AsyncBody(
               value: txs,
-              data: (list) => list.isEmpty
-                  ? const EmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      text: 'No hay movimientos con estos filtros.',
-                    )
-                  : _GroupedList(items: list),
+              data: (list) =>
+                  list.isEmpty ? _empty(context) : _GroupedList(items: list),
             ),
           ),
         ],

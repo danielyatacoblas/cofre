@@ -5,7 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 /// Original vector illustrations drawn in code (no third-party images).
-enum CofreArt { vault, receipt, tag }
+enum CofreArt {
+  vault,
+  receipt,
+  tag,
+
+  /// Open ledger with blank lines: nothing recorded yet.
+  ledger,
+
+  /// Receipt torn in two with an alert badge: OCR could not read it.
+  brokenReceipt,
+}
 
 /// Decorative by default: hidden from screen readers unless
 /// [semanticLabel] is given.
@@ -50,6 +60,10 @@ class _ArtPainter extends CustomPainter {
         _receipt(canvas, s, c);
       case CofreArt.tag:
         _tag(canvas, s, c);
+      case CofreArt.ledger:
+        _ledger(canvas, s, c);
+      case CofreArt.brokenReceipt:
+        _brokenReceipt(canvas, s, c);
     }
   }
 
@@ -242,6 +256,146 @@ class _ArtPainter extends CustomPainter {
       canvas.drawArc(rect, -0.6, 1.2, false, wave);
       canvas.drawArc(rect, math.pi - 0.6, 1.2, false, wave);
     }
+  }
+
+  void _ledger(Canvas canvas, double s, Offset c) {
+    final edge = Paint()
+      ..color = palette.textPrimary.withValues(alpha: 0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.006;
+    final w = s * 0.25;
+    final h = s * 0.34;
+    final top = c.dy - h / 2;
+    // Two pages tilted away from the spine.
+    for (final side in [-1.0, 1.0]) {
+      canvas.save();
+      canvas.translate(c.dx, c.dy + h / 2);
+      canvas.rotate(side * 0.06);
+      canvas.translate(-c.dx, -(c.dy + h / 2));
+      final page = RRect.fromRectAndCorners(
+        Rect.fromLTWH(side < 0 ? c.dx - w : c.dx, top, w, h),
+        topLeft: Radius.circular(side < 0 ? s * 0.03 : 0),
+        bottomLeft: Radius.circular(side < 0 ? s * 0.03 : 0),
+        topRight: Radius.circular(side > 0 ? s * 0.03 : 0),
+        bottomRight: Radius.circular(side > 0 ? s * 0.03 : 0),
+      );
+      canvas.drawRRect(page, Paint()..color = CofreColors.paper);
+      canvas.drawRRect(page, edge);
+      // Empty ruled lines.
+      final rule = Paint()
+        ..color = CofreColors.onPastel.withValues(alpha: 0.18)
+        ..strokeWidth = s * 0.008
+        ..strokeCap = StrokeCap.round;
+      final x0 = side < 0 ? c.dx - w + s * 0.035 : c.dx + s * 0.03;
+      for (var i = 0; i < 5; i++) {
+        final y = top + s * (0.06 + i * 0.055);
+        canvas.drawLine(Offset(x0, y), Offset(x0 + w - s * 0.065, y), rule);
+      }
+      canvas.restore();
+    }
+    // Spine.
+    canvas.drawLine(
+      Offset(c.dx, top - s * 0.01),
+      Offset(c.dx, top + h + s * 0.01),
+      Paint()
+        ..color = CofreColors.onPastel.withValues(alpha: 0.35)
+        ..strokeWidth = s * 0.012,
+    );
+    // Lime "add" badge.
+    final badge = c.translate(w * 0.95, h * 0.45);
+    canvas.drawCircle(badge, s * 0.075, Paint()..color = CofreColors.lime);
+    final plus = Paint()
+      ..color = CofreColors.onLime
+      ..strokeWidth = s * 0.018
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      badge.translate(-s * 0.03, 0),
+      badge.translate(s * 0.03, 0),
+      plus,
+    );
+    canvas.drawLine(
+      badge.translate(0, -s * 0.03),
+      badge.translate(0, s * 0.03),
+      plus,
+    );
+  }
+
+  void _brokenReceipt(Canvas canvas, double s, Offset c) {
+    final w = s * 0.32;
+    final h = s * 0.46;
+    final left = c.dx - w / 2;
+    final top = c.dy - h / 2;
+    final tearY = top + h * 0.5;
+    // Zigzag tear across the middle.
+    const teeth = 5;
+    List<Offset> tear(double dy) => [
+      for (var i = 0; i <= teeth * 2; i++)
+        Offset(
+          left + w * i / (teeth * 2),
+          tearY + dy + (i.isEven ? 0 : s * 0.025),
+        ),
+    ];
+    final upper = Path()..moveTo(left, top);
+    upper
+      ..lineTo(left + w, top)
+      ..lineTo(left + w, tearY);
+    for (final p in tear(0).reversed) {
+      upper.lineTo(p.dx, p.dy);
+    }
+    upper.close();
+    final lower = Path()..moveTo(left, tearY);
+    for (final p in tear(0)) {
+      lower.lineTo(p.dx, p.dy);
+    }
+    lower
+      ..lineTo(left + w, top + h)
+      ..lineTo(left, top + h)
+      ..close();
+    final paper = Paint()..color = CofreColors.paper;
+    final edge = Paint()
+      ..color = palette.textPrimary.withValues(alpha: 0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.006;
+    final ink = Paint()..color = CofreColors.onPastel.withValues(alpha: 0.35);
+    void half(Path path, Offset shift, double angle, int lines, double y0) {
+      canvas.save();
+      canvas.translate(c.dx + shift.dx, c.dy + shift.dy);
+      canvas.rotate(angle);
+      canvas.translate(-c.dx, -c.dy);
+      canvas.drawPath(path, paper);
+      canvas.drawPath(path, edge);
+      for (var i = 0; i < lines; i++) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              left + s * 0.04,
+              y0 + i * s * 0.06,
+              w * (i.isEven ? 0.65 : 0.45),
+              s * 0.022,
+            ),
+            Radius.circular(s * 0.01),
+          ),
+          ink,
+        );
+      }
+      canvas.restore();
+    }
+
+    half(upper, Offset(-s * 0.03, -s * 0.03), -0.12, 3, top + s * 0.05);
+    half(lower, Offset(s * 0.03, s * 0.04), 0.1, 2, tearY + s * 0.07);
+    // Alert badge in the theme's negative colour.
+    final badge = c.translate(w * 0.62, -h * 0.42);
+    canvas.drawCircle(badge, s * 0.075, Paint()..color = palette.negative);
+    final mark = Paint()
+      ..color = palette.background
+      ..strokeWidth = s * 0.02
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      badge.translate(0, -s * 0.035),
+      badge.translate(0, s * 0.008),
+      mark,
+    );
+    canvas.drawCircle(badge.translate(0, s * 0.035), s * 0.011, mark);
   }
 
   @override
