@@ -19,12 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      # Same major JDK as Android Studio's bundled runtime: AGP 9.3 lint
+      # crashes on JDK 17 (NoSuchMethodError in JavaDocParser).
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "25"
+          cache: gradle
 
       - uses: subosito/flutter-action@v2
         with:
