@@ -1,0 +1,22 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - "**/*.g.dart"
+    # Needs `integration_test` (see integration_test/README.md); kept out of
+    # dev_dependencies because Flutter 3.50 then breaks release builds.
+    - integration_test/**
+  language:
+    strict-casts: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    - prefer_final_locals
+    - prefer_single_quotes
+    - avoid_print
+    - unawaited_futures
+    - always_declare_return_types

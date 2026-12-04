@@ -1,0 +1,3 @@
+tags:
+  golden:
+    description: Pixel comparisons. Regenerate with --update-goldens on Windows.
