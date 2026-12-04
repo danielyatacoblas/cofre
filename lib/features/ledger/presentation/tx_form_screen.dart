@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/db/database.dart';
 import '../../../core/format/money.dart';
 import 'category_style.dart';
@@ -124,7 +126,9 @@ class _TxFormScreenState extends ConsumerState<TxFormScreen> {
         receiptId: widget.draft?.receiptId,
       );
     }
-    if (mounted) context.pop(true);
+    if (!mounted) return;
+    ref.read(hapticsProvider).light();
+    context.pop(true);
   }
 
   Future<void> _delete() async {
@@ -229,6 +233,7 @@ class _TxFormScreenState extends ConsumerState<TxFormScreen> {
                     ],
                     selected: {_kind},
                     onSelectionChanged: (s) => setState(() {
+                      ref.read(hapticsProvider).selection();
                       _kind = s.first;
                       _categoryId = null;
                     }),
@@ -274,7 +279,10 @@ class _TxFormScreenState extends ConsumerState<TxFormScreen> {
                           ),
                         ),
                     ],
-                    onChanged: (v) => setState(() => _categoryId = v),
+                    onChanged: (v) {
+                      ref.read(hapticsProvider).selection();
+                      setState(() => _categoryId = v);
+                    },
                     validator: (v) => v == null ? 'Elige una categoría' : null,
                   ),
                   const SizedBox(height: 16),

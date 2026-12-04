@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/presentation/appearance_providers.dart';
+
 import '../../../core/crypto/recovery_phrase.dart';
 import '../../../core/design/design.dart';
 import 'phrase_grid.dart';
@@ -66,6 +68,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         setState(
           () => _error = 'La palabra #${_checkPositions[i] + 1} no coincide.',
         );
+        ref.read(hapticsProvider).error();
         return;
       }
     }
